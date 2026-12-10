@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.smoke/
+.dsh-office-*/
+.env
+data/
+.env.local
+*.log
+.DS_Store

@@ -1,0 +1,247 @@
+[
+  {
+    "ref": "404/01",
+    "file": "/catalog/404-01.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 141941
+  },
+  {
+    "ref": "404/02",
+    "file": "/catalog/404-02.jpg",
+    "w": 1002,
+    "h": 1500,
+    "bytes": 185778
+  },
+  {
+    "ref": "404/03",
+    "file": "/catalog/404-03.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 164467
+  },
+  {
+    "ref": "404/04",
+    "file": "/catalog/404-04.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 168299
+  },
+  {
+    "ref": "404/VIDEO",
+    "file": "/catalog/404-video.jpg",
+    "w": 1080,
+    "h": 1440,
+    "bytes": 112430
+  },
+  {
+    "ref": "AMOR/01",
+    "file": "/catalog/amor-01.jpg",
+    "w": 854,
+    "h": 1280,
+    "bytes": 110887
+  },
+  {
+    "ref": "AMOR/02",
+    "file": "/catalog/amor-02.jpg",
+    "w": 854,
+    "h": 1138,
+    "bytes": 112476
+  },
+  {
+    "ref": "AMOR/03",
+    "file": "/catalog/amor-03.jpg",
+    "w": 854,
+    "h": 1138,
+    "bytes": 89501
+  },
+  {
+    "ref": "AMOR/04",
+    "file": "/catalog/amor-04.jpg",
+    "w": 854,
+    "h": 1138,
+    "bytes": 87830
+  },
+  {
+    "ref": "AMOR/05",
+    "file": "/catalog/amor-05.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 137800
+  },
+  {
+    "ref": "BRAND1",
+    "file": "/catalog/brand-1.png",
+    "w": 1176,
+    "h": 362,
+    "bytes": 44484
+  },
+  {
+    "ref": "BRAND2",
+    "file": "/catalog/brand-2.jpg",
+    "w": 1177,
+    "h": 363,
+    "bytes": 74628
+  },
+  {
+    "ref": "BRAND3",
+    "file": "/catalog/brand-3.png",
+    "w": 1333,
+    "h": 1400,
+    "bytes": 66637
+  },
+  {
+    "ref": "CLIMAX/01",
+    "file": "/catalog/climax-01.jpg",
+    "w": 1125,
+    "h": 1500,
+    "bytes": 239429
+  },
+  {
+    "ref": "PAZ/01",
+    "file": "/catalog/paz-01.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 153881
+  },
+  {
+    "ref": "PAZ/02",
+    "file": "/catalog/paz-02.jpg",
+    "w": 1002,
+    "h": 1500,
+    "bytes": 186609
+  },
+  {
+    "ref": "PAZ/03",
+    "file": "/catalog/paz-03.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 168336
+  },
+  {
+    "ref": "PAZ/04",
+    "file": "/catalog/paz-04.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 136832
+  },
+  {
+    "ref": "TRANS-404/01",
+    "file": "/catalog/trans-404-01.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 98765
+  },
+  {
+    "ref": "TRANS-404/02",
+    "file": "/catalog/trans-404-02.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 111558
+  },
+  {
+    "ref": "TRANS-404/03",
+    "file": "/catalog/trans-404-03.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 105707
+  },
+  {
+    "ref": "TRANS-VIDA/01",
+    "file": "/catalog/trans-vida-01.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 109434
+  },
+  {
+    "ref": "TRANS-VIDA/02",
+    "file": "/catalog/trans-vida-02.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 126772
+  },
+  {
+    "ref": "TRANS-VIDA/03",
+    "file": "/catalog/trans-vida-03.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 114329
+  },
+  {
+    "ref": "TRANS/01",
+    "file": "/catalog/trans-01.jpg",
+    "w": 1002,
+    "h": 1500,
+    "bytes": 192585
+  },
+  {
+    "ref": "TRANS/02",
+    "file": "/catalog/trans-02.jpg",
+    "w": 1002,
+    "h": 1500,
+    "bytes": 185445
+  },
+  {
+    "ref": "VIDA/01",
+    "file": "/catalog/vida-01.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 148469
+  },
+  {
+    "ref": "VIDA/02",
+    "file": "/catalog/vida-02.jpg",
+    "w": 1002,
+    "h": 1500,
+    "bytes": 181413
+  },
+  {
+    "ref": "VIDA/03",
+    "file": "/catalog/vida-03.jpg",
+    "w": 844,
+    "h": 1125,
+    "bytes": 120683
+  },
+  {
+    "ref": "VIDA/04",
+    "file": "/catalog/vida-04.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 145837
+  },
+  {
+    "ref": "VIDA/05",
+    "file": "/catalog/vida-05.jpg",
+    "w": 1002,
+    "h": 1500,
+    "bytes": 148756
+  },
+  {
+    "ref": "VIDA/06",
+    "file": "/catalog/vida-06.jpg",
+    "w": 1070,
+    "h": 1426,
+    "bytes": 142767
+  },
+  {
+    "ref": "VIDA/07",
+    "file": "/catalog/vida-07.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 113985
+  },
+  {
+    "ref": "VIDA/08",
+    "file": "/catalog/vida-08.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 97258
+  },
+  {
+    "ref": "VIDA/09",
+    "file": "/catalog/vida-09.jpg",
+    "w": 1002,
+    "h": 1336,
+    "bytes": 130909
+  }
+]

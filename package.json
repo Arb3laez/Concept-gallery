@@ -1,0 +1,23 @@
+{
+  "name": "concept-gallery",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Concept Gallery — catálogo web con contenido quemado y pagos con Bold.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && node server.mjs --root dist --port 5179",
+    "tunnel": "cloudflared tunnel --url http://127.0.0.1:5178",
+    "tunnel:preview": "cloudflared tunnel --url http://127.0.0.1:5179",
+    "test": "node scripts/smoke.mjs && node scripts/check-assets.mjs && node scripts/dom-test.mjs && node scripts/cart-test.mjs && node scripts/cart-dom-test.mjs && node scripts/bold-test.mjs",
+    "deploy:netlify": "node scripts/build.mjs && npx netlify-cli deploy --prod --dir=dist",
+    "deploy:vercel": "node scripts/build.mjs && npx vercel --prod",
+    "deploy:pages": "node scripts/build.mjs && npx wrangler pages deploy dist"
+  },
+  "devDependencies": {
+    "htmlparser2": "^12.0.0",
+    "linkedom": "^0.18.15"
+  }
+}

@@ -1,0 +1,704 @@
+[
+  {
+    "url": "https://www.colebuxton.com/cdn/shopifycloud/portable-wallets/latest/accelerated-checkout-backwards-compat.css",
+    "ok": true,
+    "status": 200,
+    "bytes": 13812,
+    "declared": 1631,
+    "type": "text/css",
+    "cache": "public, max-age=300, stale-while-revalidate=900"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/compiled_assets/styles.css?v=12057097273829695921795608932",
+    "ok": true,
+    "status": 200,
+    "bytes": 244627,
+    "declared": 32085,
+    "type": "text/css",
+    "cache": "public, max-age=31536000, immutable"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/critical.js?v=102285168518751313101795608821",
+    "ok": true,
+    "status": 200,
+    "bytes": 8442,
+    "declared": 2377,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/utilities.js?v=26927751642168286221795608885",
+    "ok": true,
+    "status": 200,
+    "bytes": 8652,
+    "declared": 2918,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/component.js?v=74239122572524296041795608819",
+    "ok": true,
+    "status": 200,
+    "bytes": 4136,
+    "declared": 1681,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/section-renderer.js?v=117657582323260828391795608879",
+    "ok": true,
+    "status": 200,
+    "bytes": 2771,
+    "declared": 925,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/morph.js?v=130689995393408371391795608862",
+    "ok": true,
+    "status": 200,
+    "bytes": 7957,
+    "declared": 2151,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/focus.js?v=60436577539430446401795608828",
+    "ok": true,
+    "status": 200,
+    "bytes": 1622,
+    "declared": 610,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/recently-viewed-products.js?v=94729125001750262651795608876",
+    "ok": true,
+    "status": 200,
+    "bytes": 635,
+    "declared": 308,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/scrolling.js?v=10957690925586738441795608878",
+    "ok": true,
+    "status": 200,
+    "bytes": 4987,
+    "declared": 1625,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/events.js?v=26166644030623418901795608823",
+    "ok": true,
+    "status": 200,
+    "bytes": 2614,
+    "declared": 661,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://cdn.ablyft.com/s/20841981.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 132950,
+    "declared": null,
+    "type": "text/javascript; charset=utf-8",
+    "cache": "public, max-age=10, s-maxage=86400, stale-if-error=86400"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shopifycloud/importmap-polyfill/es-modules-shim.2.4.0.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 44907,
+    "declared": 14858,
+    "type": "text/javascript",
+    "cache": "max-age=31536000, immutable"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/quick-add.js?v=22366602664859896481795608875",
+    "ok": true,
+    "status": 200,
+    "bytes": 4985,
+    "declared": 1467,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/dialog.js?v=94382931671780430451795608822",
+    "ok": true,
+    "status": 200,
+    "bytes": 2771,
+    "declared": 912,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/variant-picker.js?v=37446757200069667691795608885",
+    "ok": true,
+    "status": 200,
+    "bytes": 5504,
+    "declared": 1718,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/product-card.js?v=31631398633476366691795608868",
+    "ok": true,
+    "status": 200,
+    "bytes": 8849,
+    "declared": 2417,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/product-form.js?v=115287181799624313961795608869",
+    "ok": true,
+    "status": 200,
+    "bytes": 8322,
+    "declared": 2474,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/accordion-custom.js?v=99000499017714805851795608798",
+    "ok": true,
+    "status": 200,
+    "bytes": 1767,
+    "declared": 627,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/media.js?v=37825095869491791421795608861",
+    "ok": true,
+    "status": 200,
+    "bytes": 3913,
+    "declared": 1214,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/product-price.js?v=30079423257668675401795608870",
+    "ok": true,
+    "status": 200,
+    "bytes": 1091,
+    "declared": 415,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/product-title-truncation.js?v=81744426891537421781795608872",
+    "ok": true,
+    "status": 200,
+    "bytes": 1586,
+    "declared": 577,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/product-inventory.js?v=16343734458933704981795608870",
+    "ok": true,
+    "status": 200,
+    "bytes": 931,
+    "declared": 379,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/show-more.js?v=94563802205717136101795608880",
+    "ok": true,
+    "status": 200,
+    "bytes": 2237,
+    "declared": 765,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/slideshow.js?v=63092151078244317761795608882",
+    "ok": true,
+    "status": 200,
+    "bytes": 12196,
+    "declared": 3405,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/anchored-popover.js?v=143092715850611436701795608806",
+    "ok": true,
+    "status": 200,
+    "bytes": 1448,
+    "declared": 573,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/floating-panel.js?v=128677600744947036551795608828",
+    "ok": true,
+    "status": 200,
+    "bytes": 1410,
+    "declared": 594,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/video-background.js?v=25237992823806706551795608888",
+    "ok": true,
+    "status": 200,
+    "bytes": 599,
+    "declared": 293,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/component-quantity-selector.js?v=56330027151833116691795608818",
+    "ok": true,
+    "status": 200,
+    "bytes": 1634,
+    "declared": 545,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/media-gallery.js?v=111441960308641931071795608860",
+    "ok": true,
+    "status": 200,
+    "bytes": 1232,
+    "declared": 493,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/rte-formatter.js?v=101420294193111439321795608877",
+    "ok": true,
+    "status": 200,
+    "bytes": 515,
+    "declared": 280,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/localization.js?v=141142597677299001261795608859",
+    "ok": true,
+    "status": 200,
+    "bytes": 9402,
+    "declared": 2310,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/auto-close-details.js?v=58350291535404441581795608809",
+    "ok": true,
+    "status": 200,
+    "bytes": 564,
+    "declared": 296,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/checkouts/internal/preloads.js?locale=en-CO&default_configuration_id=6744047993",
+    "ok": true,
+    "status": 200,
+    "bytes": 18805,
+    "declared": null,
+    "type": "application/javascript; charset=utf-8",
+    "cache": "no-store, no-cache, must-revalidate"
+  },
+  {
+    "url": "https://shop.app/checkouts/internal/preloads.js?locale=en-CO&default_configuration_id=6744047993&shop_id=5510234230",
+    "ok": true,
+    "status": 200,
+    "bytes": 0,
+    "declared": null,
+    "type": "application/javascript; charset=utf-8",
+    "cache": "public, max-age=60"
+  },
+  {
+    "url": "https://cdn.shopify.com/shopifycloud/shop-js/modules/v2/loader.init-shop-cart-sync.en.esm.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 751,
+    "declared": 313,
+    "type": "text/javascript",
+    "cache": "public, max-age=1800, stale-if-error=3600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shopifycloud/storefront/assets/storefront/load_feature-ed94c51f.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 14007,
+    "declared": 3290,
+    "type": "text/javascript",
+    "cache": "public, max-age=31536000"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shopifycloud/storefront/assets/shopify_pay/storefront-f0e26bdf.js?v=20250812",
+    "ok": true,
+    "status": 200,
+    "bytes": 69305,
+    "declared": 19892,
+    "type": "text/javascript",
+    "cache": "public, max-age=31536000"
+  },
+  {
+    "url": "https://cdn.shopify.com/shopifycloud/storefront/assets/storefront/origin_trials-6af5f5e9.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 1679,
+    "declared": 928,
+    "type": "text/javascript",
+    "cache": "public, max-age=31536000"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shopifycloud/privacy-banner/privacy-banner.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 88340,
+    "declared": 21287,
+    "type": "text/javascript",
+    "cache": "public, max-age=1800, must-revalidate"
+  },
+  {
+    "url": "https://api.vennapps.com/static/app-download-banner.js?shop=cole-buxton.myshopify.com",
+    "ok": true,
+    "status": 200,
+    "bytes": 6294,
+    "declared": 2577,
+    "type": "application/javascript; charset=utf-8",
+    "cache": "public, max-age=900, s-maxage=900"
+  },
+  {
+    "url": "https://static.klaviyo.com/onsite/js/SWpqRg/klaviyo.js?company_id=SWpqRg",
+    "ok": true,
+    "status": 200,
+    "bytes": 14586,
+    "declared": 2330,
+    "type": "application/javascript; charset=UTF-8",
+    "cache": "max-age=1, stale-while-revalidate=10800, stale-if-error=86400"
+  },
+  {
+    "url": "https://cdn.shopify.com/extensions/01a20dbb-ce4e-7b63-a545-3059f754ee37/cartbite-90/assets/cartbite-embed.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 1176,
+    "declared": 470,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shopifycloud/perf-kit/shopify-perf-kit-3.16.2.min.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 89598,
+    "declared": 27832,
+    "type": "text/javascript",
+    "cache": "public, max-age=31536000"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/header-drawer.js?v=112577955575454133091795608830",
+    "ok": true,
+    "status": 200,
+    "bytes": 2195,
+    "declared": 751,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/cart-icon.js?v=14733679814066288171795608815",
+    "ok": true,
+    "status": 200,
+    "bytes": 2120,
+    "declared": 755,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/account-login-actions.js?v=132624473766457443991795608799",
+    "ok": true,
+    "status": 200,
+    "bytes": 820,
+    "declared": 332,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://cdn.shopify.com/shopifycloud/shop-js/modules/v2/loader.shop-login-button.en.esm.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 1821,
+    "declared": 634,
+    "type": "text/javascript",
+    "cache": "public, max-age=1800, stale-if-error=3600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/cart-drawer.js?v=115082725918869727191795608814",
+    "ok": true,
+    "status": 200,
+    "bytes": 2226,
+    "declared": 807,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/cart-drawer-recommendations.js?v=41778493903078568061795608813",
+    "ok": true,
+    "status": 200,
+    "bytes": 4930,
+    "declared": 1685,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/component-cart-items.js?v=95720873921622680421795608818",
+    "ok": true,
+    "status": 200,
+    "bytes": 4743,
+    "declared": 1519,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/header.js?v=151314552937786460561795608832",
+    "ok": true,
+    "status": 200,
+    "bytes": 4294,
+    "declared": 1270,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/t/107/assets/predictive-search.js?v=137734153844302985541795608866",
+    "ok": true,
+    "status": 200,
+    "bytes": 9139,
+    "declared": 2403,
+    "type": "text/javascript",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://cdn.shopify.com/storefront/standard-actions.js",
+    "ok": true,
+    "status": 200,
+    "bytes": 11389,
+    "declared": 4526,
+    "type": "text/javascript",
+    "cache": "public, max-age=1800, must-revalidate"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/CB_Logo.svg?height=40&amp;v=1754309173",
+    "ok": true,
+    "status": 200,
+    "bytes": 8724,
+    "declared": 3183,
+    "type": "image/svg+xml",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/CB_Logo_white.svg?height=40&amp;v=1754309029",
+    "ok": true,
+    "status": 200,
+    "bytes": 4797,
+    "declared": 1598,
+    "type": "image/svg+xml",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/homealone-desktop-1.compressed.jpg?v=1796217590&amp;width=1920",
+    "ok": true,
+    "status": 200,
+    "bytes": 400604,
+    "declared": 400604,
+    "type": "image/avif",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/291289_Cole_Buxton-03-31818.compressed.jpg?v=1796125776&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 71472,
+    "declared": 71472,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/home-alone-t-shirt.jpg?v=1796230101&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 122274,
+    "declared": 122274,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/291289_Cole_Buxton-03-31826_1_.compressed.jpg?v=1796218845&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 302852,
+    "declared": 302852,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/27_20261118_CB_ECOM_3678.compressed_1.jpg?v=1796142477&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 151640,
+    "declared": 151640,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/291289_Cole_Buxton_01-29940.compressed.jpg?v=1796126045&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 153600,
+    "declared": 153600,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/33_20261118_CB_ECOM_4393.compressed_1.jpg?v=1796134574&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 281810,
+    "declared": 281810,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/291289_Cole_Buxton-03-31812.compressed.jpg?v=1796125879&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 40650,
+    "declared": 40650,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/25_20261118_CB_ECOM_3566.compressed.jpg?v=1796125943&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 136302,
+    "declared": 136302,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/desktop-holiday-26.jpg?v=1796153271&amp;width=1920",
+    "ok": true,
+    "status": 200,
+    "bytes": 262408,
+    "declared": 262408,
+    "type": "image/avif",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/291247_Cole_Buxton-06-12512_1_.compressed.jpg?v=1795096266&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 615886,
+    "declared": 615886,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/23_20261118_CB_ECOM_3315.compressed.jpg?v=1796059884&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 249906,
+    "declared": 249906,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/290920_Cole_Buxton-02-17773.compressed_923d5801-25fe-4eee-a0ec-49f167ee2b45.jpg?v=1787664267&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 351080,
+    "declared": 351080,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/27_20261110_CB_ECOM_3515.compressed.jpg?v=1796123220&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 140570,
+    "declared": 140570,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/291247_Cole_Buxton-01-33271.jpg?v=1795104435&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 224398,
+    "declared": 224398,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/21_20261118_CB_ECOM_3037.compressed.jpg?v=1796059501&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 140832,
+    "declared": 140832,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/290920_Cole_Buxton-04-36127.compressed.jpg?v=1786449229&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 215588,
+    "declared": 215588,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/32_20261118_CB_ECOM_4281.compressed.compressed.jpg?v=1796056465&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 132260,
+    "declared": 132260,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/291247_Cole_Buxton-06-12548.compressed.jpg?v=1796036970&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 324130,
+    "declared": 324130,
+    "type": "image/jpeg",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/17_20261118_CB_ECOM_2245.compressed.jpg?v=1796056109&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 149194,
+    "declared": 149194,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/291289_Cole_Buxton-03-31771.compressed_7b48312a-bfbd-446d-be9a-708f2674d912.jpg?v=1796060257&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 606396,
+    "declared": 606396,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  },
+  {
+    "url": "https://www.colebuxton.com/cdn/shop/files/15_20261118_CB_ECOM_1943.compressed_1.jpg?v=1796138119&amp;width=1200",
+    "ok": true,
+    "status": 200,
+    "bytes": 223134,
+    "declared": 223134,
+    "type": "image/webp",
+    "cache": "public, max-age=31557600"
+  }
+]
