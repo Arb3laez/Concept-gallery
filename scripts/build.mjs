@@ -42,9 +42,8 @@ fs.writeFileSync(path.join(dist, '_redirects'), '/*    /index.html   200\n');
 fs.copyFileSync(path.join(dist, 'index.html'), path.join(dist, '404.html'));
 
 // robots + sitemap
-const routes = ['/', '/catalogo', '/archivo'];
-for (const id of ['amor', 'vida', 'paz', '404', 'climax']) routes.push(`/capsula/${id}`);
-for (const slug of ['amor', 'vida-long-walks', 'vida-graffiti', 'paz', '404-mentalogy', 'climax']) {
+const routes = ['/', '/coleccion', '/archivo'];
+for (const slug of ['amor', 'vida', 'alma', 'paz', 'basica-negra', 'basica-blanca']) {
   routes.push(`/pieza/${slug}`);
 }
 

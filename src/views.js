@@ -1,14 +1,12 @@
 import { pricingFor, formatCop } from './data/pricing.js';
 import {
   BRAND,
-  CAPSULES,
+  COLLECTION,
   MANIFESTO,
   PIECES,
-  getCapsule,
-  getPiece,
   photoByRef,
   photosFor,
-  piecesOf,
+  pieceOfPhoto,
   sizesFor,
 } from './data/catalog.js';
 
@@ -24,11 +22,6 @@ const esc = (value) =>
 const img = (photo, className, loading = 'lazy') =>
   `<img class="${className}" src="${photo.src}" alt="${esc(photo.alt)}" loading="${loading}" decoding="async" />`;
 
-const capsuleRef = (id) => {
-  const capsule = getCapsule(id);
-  return capsule ? `Cápsula ${capsule.index} — ${capsule.name}` : 'Cápsula';
-};
-
 /* ---------------------------------------------------------------- chrome */
 
 export function header(path = '/') {
@@ -42,8 +35,7 @@ export function header(path = '/') {
         <img src="/catalog/brand-1.png" alt="Concept Gallery" width="1176" height="362" />
       </a>
       <nav class="site-nav" aria-label="Navegación principal">
-        <a class="site-nav__link${active('/catalogo')}" href="/catalogo" data-link>Catálogo</a>
-        <a class="site-nav__link${active('/capsulas')}" href="/#capsulas" data-scroll>Cápsulas</a>
+        <a class="site-nav__link${active('/coleccion')}" href="/coleccion" data-link>Colección</a>
         <a class="site-nav__link${active('/archivo')}" href="/archivo" data-link>Archivo</a>
         <a class="site-nav__link" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Instagram ↗</a>
       </nav>
@@ -60,8 +52,7 @@ export function header(path = '/') {
     </div>
   </header>
   <div class="mobile-nav" id="mobile-nav" hidden>
-    <a href="/catalogo" data-link>Catálogo</a>
-    <a href="/#capsulas" data-scroll>Cápsulas</a>
+    <a href="/coleccion" data-link>Colección</a>
     <a href="/archivo" data-link>Archivo</a>
     <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Instagram ↗</a>
     <small>${BRAND.since} · ${BRAND.city}</small>
@@ -113,25 +104,14 @@ export function pieceCard(piece, options = {}) {
       ${second ? img(second, 'piece-card__img piece-card__img--alt') : ''}
     </div>
     <div class="piece-card__meta">
-      <span class="piece-card__name">${esc(piece.name)}</span>
+      <span class="piece-card__info">
+        <span class="piece-card__name">${esc(piece.name)}</span>
+        ${piece.concept ? `<span class="piece-card__concept">${esc(piece.concept)}</span>` : ''}
+      </span>
       ${pricingFor(piece.slug).priceCop ? `<span class="piece-card__price">${formatCop(pricingFor(piece.slug).priceCop)}</span>` : ''}
     </div>
   </a>`;
 }
-
-const capsuleRow = (capsule) => {
-  // el índice puede mostrar una imagen distinta a la portada de la cápsula
-  const cover = photoByRef[capsule.preview ?? capsule.cover];
-  const count = capsule.gallery.length + capsule.pieces.length;
-  return `
-  <a class="capsule-row" href="/capsula/${capsule.id}" data-link>
-    <span class="capsule-row__index">${capsule.index}</span>
-    <span class="capsule-row__name">${esc(capsule.name)}</span>
-    <span class="capsule-row__tagline">${esc(capsule.tagline)}</span>
-    <span class="capsule-row__count">${count} imágenes</span>
-    <span class="capsule-row__preview" aria-hidden="true">${img(cover, '', 'lazy')}</span>
-  </a>`;
-};
 
 const archiveFigure = (ref) => {
   const photo = photoByRef[ref];
@@ -146,7 +126,8 @@ const archiveFigure = (ref) => {
 
 export function homePage() {
   const hero = photoByRef['TRANS/01'];
-  const features = ['TRANS/01', 'AMOR/02', 'VIDA/02', 'PAZ/02'];
+  const features = ['TRANS/01', 'AMOR/02', 'VIDA/02', 'CLIMAX/01'];
+  const concepts = PIECES.filter((piece) => piece.concept).length;
 
   return `
   <section class="hero">
@@ -167,7 +148,7 @@ export function homePage() {
     </div>
     <div class="hero__media">
       ${img(hero, '', 'eager')}
-      <span class="hero__badge">${CAPSULES.length} cápsulas<br />${PIECES.length} piezas</span>
+      <span class="hero__badge">${concepts} conceptos<br />${PIECES.length} piezas</span>
     </div>
   </section>
 
@@ -175,30 +156,18 @@ export function homePage() {
     <div class="container manifesto">
       <div class="manifesto__aside">
         <span class="label label--muted">01 — Manifiesto</span>
-        <p>Prendas de edición limitada diseñadas y producidas en Montería. Cada cápsula parte de una idea: el amor, la paz, la vida, el ruido mental, el clímax.</p>
+        <p>Prendas de edición limitada diseñadas y producidas en Montería. Cuatro conceptos —la vida, el amor, el alma y la paz— y dos básicas.</p>
         <p>Nada de reposiciones infinitas. Cuando se acaba, se acaba.</p>
       </div>
       <p class="manifesto__body">${esc(MANIFESTO).replace('utópico e inalcanzable', '<em>utópico e inalcanzable</em>')}</p>
     </div>
   </section>
 
-  <section class="section section--tight" id="capsulas">
+  <section class="section" id="coleccion">
     <div class="container">
       <div class="section-head">
-        <h2 class="section-head__title">Cápsulas</h2>
-        <a class="section-head__link" href="/catalogo" data-link>Ver catálogo completo</a>
-      </div>
-      <div class="capsule-list">
-        ${CAPSULES.map(capsuleRow).join('')}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-head__title">Selección</h2>
-        <a class="section-head__link" href="/catalogo" data-link>${PIECES.length} piezas</a>
+        <h2 class="section-head__title">Colección</h2>
+        <a class="section-head__link" href="/coleccion" data-link>${esc(COLLECTION.tagline)}</a>
       </div>
       <div class="piece-grid">
         ${PIECES.map((piece) => pieceCard(piece)).join('')}
@@ -222,10 +191,11 @@ export function homePage() {
 export function catalogPage() {
   return `
   <div class="page-head container">
-    <h1 class="page-head__title">Catálogo</h1>
+    <p class="label label--muted">${esc(COLLECTION.name)} — ${esc(COLLECTION.tagline)}</p>
+    <h1 class="page-head__title">Colección</h1>
     <div class="page-head__row">
-      <p>${PIECES.length} piezas en ${CAPSULES.length} cápsulas. Primera edición, 2026.</p>
-      <span class="label label--muted">Sin reposición</span>
+      <p>${esc(COLLECTION.description)}</p>
+      <span class="label label--muted">${PIECES.length} piezas · 2026</span>
     </div>
   </div>
   <section class="section section--tight">
@@ -237,74 +207,7 @@ export function catalogPage() {
   </section>`;
 }
 
-export function capsulePage(capsule) {
-  const pieces = piecesOf(capsule.id);
-  const cover = photoByRef[capsule.cover];
-  const pieceCovers = new Set(pieces.map((piece) => piece.photos[0]));
-  const galleryRefs = capsule.gallery.filter((ref) => !pieceCovers.has(ref));
-  const position = CAPSULES.findIndex((c) => c.id === capsule.id);
-  const next = CAPSULES[(position + 1) % CAPSULES.length];
-
-  const registro = galleryRefs.length
-    ? `
-  <section class="section section--tight">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-head__title">Registro</h2>
-        <span class="label label--muted">${galleryRefs.length} imágenes</span>
-      </div>
-      <div class="gallery-two">
-        ${galleryRefs.map(archiveFigure).join('')}
-      </div>
-    </div>
-  </section>`
-    : '';
-
-  return `
-  <section class="capsule-hero">
-    ${img(cover, '', 'eager')}
-    <div class="capsule-hero__content container">
-      <span class="capsule-hero__index">Cápsula ${capsule.index} / 0${CAPSULES.length}</span>
-      <h1 class="capsule-hero__title">${esc(capsule.name)}</h1>
-      <p class="capsule-hero__tagline">${esc(capsule.tagline)} · ${capsule.gallery.length + pieces.length} imágenes</p>
-    </div>
-  </section>
-
-  <div class="container">
-    <div class="capsule-intro">
-      <p class="capsule-intro__body">${esc(capsule.description)}</p>
-      <div class="capsule-intro__meta">
-        <div><span class="label">Cápsula</span><span>${capsule.index} / 0${CAPSULES.length}</span></div>
-        <div><span class="label">Piezas</span><span>${pieces.length}</span></div>
-        <div><span class="label">Imágenes</span><span>${capsule.gallery.length + pieces.length}</span></div>
-        <div><span class="label">Año</span><span>2026</span></div>
-      </div>
-    </div>
-  </div>
-
-  <section class="section section--tight">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-head__title">Piezas</h2>
-        <span class="label label--muted">${esc(capsule.tagline)}</span>
-      </div>
-      <div class="piece-grid">
-        ${pieces.map((piece) => pieceCard(piece)).join('')}
-      </div>
-    </div>
-  </section>
-
-  ${registro}
-
-  <a class="next-capsule container" href="/capsula/${next.id}" data-link>
-    <span class="next-capsule__label">Siguiente cápsula</span>
-    <span class="next-capsule__name">${esc(next.name)}</span>
-    <span class="next-capsule__arrow">→</span>
-  </a>`;
-}
-
 export function piecePage(piece) {
-  const capsule = getCapsule(piece.capsule);
   const images = photosFor(piece.photos).slice(0, 4);
   const related = PIECES.filter((p) => p.slug !== piece.slug).slice(0, 3);
   const pricing = pricingFor(piece.slug);
@@ -330,14 +233,15 @@ export function piecePage(piece) {
         </div>
 
         <div class="piece-buy">
-          <a class="piece-buy__capsule label label--muted" href="/capsula/${capsule.id}" data-link>
-            ${esc(capsuleRef(piece.capsule))}
+          <a class="piece-buy__collection label label--muted" href="/coleccion" data-link>
+            Colección
           </a>
 
           <div class="piece-buy__head">
             <h1 class="piece-buy__title">${esc(piece.name)}</h1>
             ${pricing.priceCop ? `<p class="piece-buy__price">${formatCop(pricing.priceCop)}</p>` : ''}
           </div>
+          ${piece.concept ? `<p class="piece-buy__concept">${esc(piece.concept)}</p>` : ''}
 
           <div class="sizes" data-sizes>
             <div class="sizes__top">
@@ -370,7 +274,10 @@ export function piecePage(piece) {
           <p class="buy-note">* Edición limitada — sin reposición. Producto no sujeto a descuento.</p>
           <p class="piece-info__status" data-buy-status role="status" aria-live="polite"></p>
 
-          <p class="piece-buy__desc">${esc(piece.description)}</p>
+          <div class="piece-concept">
+            <span class="label label--muted">${piece.concept ? 'Concepto' : 'Detalle'}</span>
+            <p class="piece-concept__text">${esc(piece.description)}</p>
+          </div>
 
           <div class="fit-block" id="talla-y-ajuste">
             <div class="fit-block__head"><span>Talla y ajuste</span><span>Oversize</span></div>
@@ -400,7 +307,7 @@ export function piecePage(piece) {
       <div class="container">
         <div class="section-head">
           <h2 class="section-head__title">También en la galería</h2>
-          <a class="section-head__link" href="/catalogo" data-link>Ver todo</a>
+          <a class="section-head__link" href="/coleccion" data-link>Ver todo</a>
         </div>
         <div class="piece-grid">
           ${related.map((item) => pieceCard(item)).join('')}
@@ -410,19 +317,13 @@ export function piecePage(piece) {
   </div>`;
 }
 
-const capsuleFilters = [
+const pieceFilters = [
   { id: 'todas', label: 'Todas' },
-  ...CAPSULES.map((c) => ({ id: c.id, label: c.name })),
+  ...PIECES.map((piece) => ({ id: piece.slug, label: piece.name })),
   { id: 'trans', label: 'Transiciones' },
 ];
 
 export function archivePage() {
-  const capsuleOfPhoto = (ref) => {
-    const prefix = ref.split('/')[0];
-    if (prefix.startsWith('TRANS')) return 'trans';
-    return prefix.toLowerCase();
-  };
-
   const items = Object.values(photoByRef);
 
   return `
@@ -436,8 +337,8 @@ export function archivePage() {
 
   <section class="section section--tight">
     <div class="container">
-      <div class="filters" role="group" aria-label="Filtrar por cápsula">
-        ${capsuleFilters
+      <div class="filters" role="group" aria-label="Filtrar por pieza">
+        ${pieceFilters
           .map(
             (filter, index) => `
           <button type="button" data-filter="${filter.id}" class="${index === 0 ? 'is-active' : ''}">
@@ -450,7 +351,7 @@ export function archivePage() {
         ${items
           .map(
             (photo, index) => `
-          <button class="archive-item" type="button" data-index="${index}" data-capsule="${capsuleOfPhoto(photo.ref)}" aria-label="Ampliar imagen: ${esc(photo.alt)}">
+          <button class="archive-item" type="button" data-index="${index}" data-piece="${pieceOfPhoto(photo.ref)}" aria-label="Ampliar imagen: ${esc(photo.alt)}">
             ${img(photo, '')}
           </button>`,
           )
@@ -478,7 +379,7 @@ export function thanksPage() {
         <p class="thanks__body">Si el pago no se reflejó o tienes dudas, escríbenos con el número de referencia que aparece en el correo de Bold.</p>
         <div class="piece-info__actions">
           <a class="btn btn--solid" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Escribir por Instagram</a>
-          <a class="btn btn--ghost" href="/catalogo" data-link>Volver al catálogo</a>
+          <a class="btn btn--ghost" href="/coleccion" data-link>Volver a la colección</a>
         </div>
       </div>
     </div>
@@ -489,7 +390,7 @@ export function notFoundPage() {
   return `
   <section class="notfound">
     <div>
-      <p class="label label--muted">Error 404 — Mentalogy</p>
+      <p class="label label--muted">Error 404</p>
       <h1 class="notfound__code">404</h1>
       <p class="notfound__text">Esta página no existe. Puede que se haya agotado, como todo lo que hacemos.</p>
       <a class="notfound__link" href="/" data-link>Volver al inicio</a>

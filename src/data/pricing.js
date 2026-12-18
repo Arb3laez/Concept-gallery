@@ -18,11 +18,11 @@ export const BASE_PRICE_COP = 170000;
 
 export const PRICING = {
   amor: { priceCop: BASE_PRICE_COP, boldLink: null },
-  'vida-long-walks': { priceCop: BASE_PRICE_COP, boldLink: null },
-  'vida-graffiti': { priceCop: BASE_PRICE_COP, boldLink: null },
+  vida: { priceCop: BASE_PRICE_COP, boldLink: null },
+  alma: { priceCop: BASE_PRICE_COP, boldLink: null },
   paz: { priceCop: BASE_PRICE_COP, boldLink: null },
-  '404-mentalogy': { priceCop: BASE_PRICE_COP, boldLink: null },
-  climax: { priceCop: BASE_PRICE_COP, boldLink: null },
+  'basica-negra': { priceCop: BASE_PRICE_COP, boldLink: null },
+  'basica-blanca': { priceCop: BASE_PRICE_COP, boldLink: null },
 };
 
 export const pricingFor = (slug) => PRICING[slug] ?? { priceCop: null, boldLink: null };

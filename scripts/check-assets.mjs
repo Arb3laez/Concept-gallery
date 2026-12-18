@@ -23,7 +23,7 @@ for (const ref of refs) {
 console.log(`referencias: ${refs.size}; faltantes: ${missing}`);
 
 // enlaces internos deben apuntar a rutas conocidas
-const routes = new Set(['/', '/catalogo', '/archivo', '/#capsulas']);
+const routes = new Set(['/', '/coleccion', '/catalogo', '/archivo']);
 const links = new Set();
 for (const file of fs.readdirSync(path.join(root, '.smoke'))) {
   const content = fs.readFileSync(path.join(root, '.smoke', file), 'utf8');
@@ -32,6 +32,6 @@ for (const file of fs.readdirSync(path.join(root, '.smoke'))) {
 const unknown = [...links].filter((href) => {
   if (href.startsWith('//') || href.startsWith('/catalog/')) return false;
   const base = href.split('#')[0] || '/';
-  return !routes.has(href) && !base.startsWith('/capsula/') && !base.startsWith('/pieza/') && !routes.has(base);
+  return !routes.has(href) && !base.startsWith('/pieza/') && !routes.has(base);
 });
 console.log('enlaces internos:', links.size, '| desconocidos:', unknown.length ? unknown : 'ninguno');

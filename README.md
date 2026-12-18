@@ -1,8 +1,8 @@
 # Concept Gallery — catálogo web
 
-Sitio de catálogo de **Concept Gallery** (Montería, Colombia) construido con el contenido real del catálogo de producción: 32 imágenes, 5 cápsulas y 6 piezas.
+Sitio de catálogo de **Concept Gallery** (Montería, Colombia) construido con el contenido real del catálogo de producción: 32 imágenes, una colección y 6 piezas (4 conceptos y 2 básicas).
 
-El contenido está **quemado** en un módulo de datos. Los precios son opcionales: mientras no existan, la ficha invita a consultar por Instagram; cuando existan, el botón cobra con **Bold**.
+El contenido está **quemado** en un módulo de datos. Los precios viven en `src/data/pricing.js` y el cobro se hace con **Bold**.
 
 ## Cómo verlo
 
@@ -30,8 +30,8 @@ src/
   app.js                router, render e interacciones (incluye checkout)
   views.js              plantillas de cada página (HTML puro)
   styles.css            sistema visual completo
-  data/catalog.js       ← contenido: fotos, piezas y cápsulas
-  data/pricing.js       ← precios y links de pago (hoy vacíos)
+  data/catalog.js       ← contenido: fotos, piezas y colección
+  data/pricing.js       ← precios ($170.000) y links de pago
 public/catalog/         32 fotos + wordmark + flor (extraídas del DOCX)
 catalogo/               manifiesto y scripts de extracción (procedencia)
 scripts/                build, tests y utilidades
@@ -43,21 +43,20 @@ BOLD.md                 guía de pagos
 
 | Ruta | Página |
 |---|---|
-| `/` | Home: hero, manifiesto, índice de cápsulas, selección, archivo |
-| `/catalogo` | Las 6 piezas |
-| `/capsula/:id` | `amor`, `vida`, `paz`, `404`, `climax` |
+| `/` | Home: hero, manifiesto, colección y archivo |
+| `/coleccion` | Colección: las 6 piezas (alias: `/catalogo`) |
 | `/pieza/:slug` | Ficha con galería, selector de talla (S · M · XL), talla y ajuste y botón de compra |
 | `/archivo` | Las 32 imágenes con filtros y visor |
 | `/gracias` | Retorno después del pago |
-| 404 | `404 — Mentalogy` |
+| 404 | Página no encontrada |
 
 ## Editar contenido
 
 Todo está en `src/data/catalog.js`:
 
 - `PHOTOS` — referencia (`AMOR/01`), archivo y texto alternativo.
-- `PIECES` — nombre, cápsula, colorway, descripción, detalles y fotos.
-- `CAPSULES` — índice, nombre, tagline, portada, registro y piezas.
+- `PIECES` — nombre, concepto, descripción (texto del concepto), detalles y fotos.
+- `COLLECTION` — nombre, tagline y descripción de la colección.
 
 Añadir una pieza es añadir un objeto a `PIECES` y su slug a `CAPSULES[].pieces`. El router, las tarjetas, el catálogo y la ficha se actualizan solos.
 
@@ -109,6 +108,6 @@ npm test
 ## Decisiones de diseño
 
 - **Tipografía:** *Instrument Serif* para titulares, *Archivo* para interfaz y texto.
-- **Paleta:** papel cálido, tinta, marrón de campaña, rojo de estampado y azul de Climax.
+- **Paleta:** papel cálido, tinta, marrón de campaña, rojo de estampado y azul de Alma.
 - **Animaciones contenidas:** revelados con `IntersectionObserver` y transiciones cortas; todo se desactiva con `prefers-reduced-motion`.
 - **Accesibilidad:** un `h1` por página, skip link, foco visible, `alt` en las 32 fotos, visor con teclado (←/→/Esc).

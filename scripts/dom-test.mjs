@@ -54,19 +54,21 @@ async function load(path) {
 }
 
 const cases = [
-  { path: '/', title: 'Inicio', check: (d) => d.querySelectorAll('.capsule-row').length === 5 && d.querySelectorAll('.piece-card').length === 6 && d.querySelector('[data-cart-checkout]') !== null && d.querySelector('[data-cart-open]') !== null && d.querySelector('#cart-drawer').hasAttribute('inert') },
-  { path: '/catalogo', title: 'Catálogo', check: (d) => d.querySelectorAll('.piece-card').length === 6 },
-  { path: '/archivo', title: 'Archivo', check: (d) => d.querySelectorAll('.archive-item').length === 32 },
-  { path: '/capsula/amor', title: 'Cápsula Amor', check: (d) => d.querySelectorAll('.piece-card').length === 1 && d.querySelectorAll('.gallery-two figure').length === 4 },
-  { path: '/capsula/vida', title: 'Cápsula Vida', check: (d) => d.querySelectorAll('.piece-card').length === 2 && d.querySelectorAll('.gallery-two figure').length === 8 },
-  { path: '/capsula/climax', title: 'Cápsula Climax', check: (d) => d.querySelectorAll('.piece-card').length === 1 && d.querySelectorAll('.gallery-two figure').length === 0 },
+  { path: '/', title: 'Inicio', check: (d) => d.querySelectorAll('.piece-card').length === 6 && d.querySelector('[data-cart-checkout]') !== null && d.querySelector('[data-cart-open]') !== null && d.querySelector('#cart-drawer').hasAttribute('inert') },
+  { path: '/coleccion', title: 'Colección', check: (d) => d.querySelectorAll('.piece-card').length === 6 && d.querySelector('.piece-card__concept') !== null },
+  { path: '/catalogo', title: 'Catálogo (alias)', check: (d) => d.querySelectorAll('.piece-card').length === 6 },
+  { path: '/archivo', title: 'Archivo', check: (d) => d.querySelectorAll('.archive-item').length === 32 && d.querySelectorAll('[data-filter]').length === 8 },
   { path: '/pieza/amor', title: 'Pieza Amor', check: (d) =>
       d.querySelectorAll('.piece-media figure').length === 4 &&
-      d.querySelectorAll('[data-size]').length === 4 &&
-      d.querySelectorAll('.details-row').length === 3 },
-  { path: '/pieza/climax', title: 'Pieza Climax', check: (d) =>
+      d.querySelectorAll('[data-size]').length === 3 &&
+      d.querySelectorAll('.details-row').length === 3 &&
+      d.querySelector('.piece-buy__concept') !== null &&
+      d.querySelector('.piece-concept__text') !== null },
+  { path: '/pieza/alma', title: 'Pieza Alma', check: (d) =>
       d.querySelectorAll('.piece-media figure').length === 2 &&
-      d.querySelectorAll('[data-size]').length === 4 },
+      d.querySelectorAll('[data-size]').length === 3 },
+  { path: '/pieza/basica-negra', title: 'Pieza Básica Negra', check: (d) => d.querySelectorAll('.piece-card').length === 3 },
+  { path: '/capsula/amor', title: 'Cápsula obsoleta', check: (d) => d.querySelector('.notfound') !== null },
   { path: '/no-existe', title: '404', check: (d) => d.querySelector('.notfound') !== null },
 ];
 

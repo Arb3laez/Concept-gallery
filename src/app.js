@@ -1,9 +1,8 @@
-import { getCapsule, getPiece, photoByRef } from './data/catalog.js';
+import { getPiece, photoByRef } from './data/catalog.js';
 import { pricingFor, formatCop } from './data/pricing.js';
 import * as cart from './cart.js';
 import {
   archivePage,
-  capsulePage,
   catalogPage,
   cartDrawer,
   footer,
@@ -26,8 +25,8 @@ const parsePath = () => {
 const resolve = (path) => {
   if (path === '/') return { key: 'home', html: homePage(), title: 'Concept Gallery — Not For Resale' };
 
-  if (path === '/catalogo') {
-    return { key: 'catalogo', html: catalogPage(), title: 'Catálogo — Concept Gallery' };
+  if (path === '/catalogo' || path === '/coleccion') {
+    return { key: 'catalogo', html: catalogPage(), title: 'Colección — Concept Gallery' };
   }
 
   if (path === '/archivo') {
@@ -36,18 +35,6 @@ const resolve = (path) => {
 
   if (path === '/gracias') {
     return { key: 'gracias', html: thanksPage(), title: 'Gracias — Concept Gallery' };
-  }
-
-  const capsuleMatch = path.match(/^\/capsula\/([a-z0-9-]+)$/);
-  if (capsuleMatch) {
-    const capsule = getCapsule(capsuleMatch[1]);
-    if (capsule) {
-      return {
-        key: 'capsula',
-        html: capsulePage(capsule),
-        title: `${capsule.name} — Concept Gallery`,
-      };
-    }
   }
 
   const pieceMatch = path.match(/^\/pieza\/([a-z0-9-]+)$/);
@@ -68,7 +55,7 @@ let closeLightbox = null;
 
 function setupReveal() {
   const targets = document.querySelectorAll(
-    '.section-head, .capsule-row, .piece-card, .gallery-two figure, .manifesto__body, .manifesto__aside, .capsule-intro > *, .next-capsule',
+    '.section-head, .piece-card, .gallery-two figure, .manifesto__body, .manifesto__aside',
   );
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -511,7 +498,7 @@ document.addEventListener('click', (event) => {
       button.classList.toggle('is-active', button === filter);
     });
     document.querySelectorAll('.archive-item').forEach((item) => {
-      const matches = value === 'todas' || item.dataset.capsule === value;
+      const matches = value === 'todas' || item.dataset.piece === value;
       item.style.display = matches ? '' : 'none';
     });
     return;
@@ -538,7 +525,7 @@ window.addEventListener('popstate', () => render());
 cart.subscribe(syncCart);
 render();
 
-// Enlaces internos con hash (p. ej. /#capsulas) desde otra página.
+// Enlaces internos con hash desde otra página.
 window.addEventListener('load', () => {
   if (window.location.hash && parsePath() === '/') scrollToSelector(window.location.hash);
 });

@@ -1,8 +1,7 @@
 import fs from 'node:fs';
-import { CAPSULES, PIECES } from '../src/data/catalog.js';
+import { PIECES } from '../src/data/catalog.js';
 import {
   archivePage,
-  capsulePage,
   catalogPage,
   homePage,
   notFoundPage,
@@ -11,6 +10,7 @@ import {
 } from '../src/views.js';
 
 const out = new URL('../.smoke/', import.meta.url);
+fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
 const pages = {
@@ -19,7 +19,6 @@ const pages = {
   archivo: archivePage(),
   gracias: thanksPage(),
   '404': notFoundPage(),
-  ['capsula-' + CAPSULES[0].id]: capsulePage(CAPSULES[0]),
   ['pieza-' + PIECES[0].slug]: piecePage(PIECES[0]),
 };
 
@@ -43,14 +42,7 @@ for (const [name, html] of Object.entries(pages)) {
   }
 }
 
-// cobertura de rutas: cada cápsula y pieza debe renderizar
-for (const capsule of CAPSULES) {
-  const html = capsulePage(capsule);
-  if (!html.includes(capsule.name)) {
-    failures += 1;
-    console.log(`✗ cápsula ${capsule.id} no contiene su nombre`);
-  }
-}
+// cobertura de rutas: cada pieza debe renderizar
 for (const piece of PIECES) {
   const html = piecePage(piece);
   if (!html.includes(piece.name) || !html.includes(piece.photos.length ? '/catalog/' : '')) {

@@ -106,7 +106,7 @@ process.env.BASE_URL = 'https://conceptgallery.co';
 
 mode = 'url';
 PRICING.amor.priceCop = 99000; // solo en memoria, para la prueba
-PRICING['vida-long-walks'].priceCop = 129000;
+PRICING.vida.priceCop = 129000;
 PRICING.paz.priceCop = null; // se prueba el caso sin precio
 
 await import('../server.mjs?e2e=1');
@@ -142,7 +142,7 @@ check('talla inválida → 400 size_invalid', badSize.status === 400 && badSizeB
 const multi = await post({
   items: [
     { slug: 'amor', size: 'M', qty: 1 },
-    { slug: 'vida-long-walks', size: 'L', qty: 2 },
+    { slug: 'vida', size: 'L', qty: 2 },
   ],
 });
 const multiBody = await multi.json();
