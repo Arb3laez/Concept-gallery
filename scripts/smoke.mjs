@@ -1,8 +1,10 @@
 import fs from 'node:fs';
-import { PIECES } from '../src/data/catalog.js';
+import { COLLECTIONS, PIECES } from '../src/data/catalog.js';
 import {
   archivePage,
   catalogPage,
+  collectionDetailPage,
+  collectionsPage,
   homePage,
   notFoundPage,
   piecePage,
@@ -16,10 +18,12 @@ fs.mkdirSync(out, { recursive: true });
 const pages = {
   home: homePage(),
   catalogo: catalogPage(),
+  colecciones: collectionsPage(),
   archivo: archivePage(),
   gracias: thanksPage(),
   '404': notFoundPage(),
   ['pieza-' + PIECES[0].slug]: piecePage(PIECES[0]),
+  ['coleccion-' + COLLECTIONS[1].slug]: collectionDetailPage(COLLECTIONS[1]),
 };
 
 let failures = 0;
@@ -42,7 +46,14 @@ for (const [name, html] of Object.entries(pages)) {
   }
 }
 
-// cobertura de rutas: cada pieza debe renderizar
+// cobertura de rutas: cada colección y pieza debe renderizar
+for (const collection of COLLECTIONS.filter((item) => !item.current)) {
+  const html = collectionDetailPage(collection);
+  if (!html.includes(collection.name)) {
+    failures += 1;
+    console.log(`✗ colección ${collection.slug} incompleta`);
+  }
+}
 for (const piece of PIECES) {
   const html = piecePage(piece);
   if (!html.includes(piece.name) || !html.includes(piece.photos.length ? '/catalog/' : '')) {

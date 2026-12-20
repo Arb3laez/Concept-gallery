@@ -1,9 +1,11 @@
-import { getPiece, photoByRef } from './data/catalog.js';
+import { getCollection, getPiece, photoByRef } from './data/catalog.js';
 import { pricingFor, formatCop } from './data/pricing.js';
 import * as cart from './cart.js';
 import {
   archivePage,
   catalogPage,
+  collectionDetailPage,
+  collectionsPage,
   cartDrawer,
   footer,
   header,
@@ -24,6 +26,22 @@ const parsePath = () => {
 
 const resolve = (path) => {
   if (path === '/') return { key: 'home', html: homePage(), title: 'Concept Gallery — Not For Resale' };
+
+  if (path === '/colecciones') {
+    return { key: 'colecciones', html: collectionsPage(), title: 'Colecciones — Concept Gallery' };
+  }
+
+  const collectionMatch = path.match(/^\/colecciones\/([a-z0-9-]+)$/);
+  if (collectionMatch) {
+    const collection = getCollection(collectionMatch[1]);
+    if (collection) {
+      return {
+        key: 'coleccion',
+        html: collectionDetailPage(collection),
+        title: `${collection.name} — Concept Gallery`,
+      };
+    }
+  }
 
   if (path === '/catalogo' || path === '/coleccion') {
     return { key: 'catalogo', html: catalogPage(), title: 'Colección — Concept Gallery' };

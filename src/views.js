@@ -2,8 +2,11 @@ import { pricingFor, formatCop } from './data/pricing.js';
 import {
   BRAND,
   COLLECTION,
+  COLLECTIONS,
   MANIFESTO,
   PIECES,
+  getCollection,
+  getPiece,
   photoByRef,
   photosFor,
   pieceOfPhoto,
@@ -35,7 +38,7 @@ export function header(path = '/') {
         <img src="/catalog/brand-1.png" alt="Concept Gallery" width="1176" height="362" />
       </a>
       <nav class="site-nav" aria-label="Navegación principal">
-        <a class="site-nav__link${active('/coleccion')}" href="/coleccion" data-link>Colección</a>
+        <a class="site-nav__link${active('/colecciones')}" href="/colecciones" data-link>Colecciones</a>
         <a class="site-nav__link${active('/archivo')}" href="/archivo" data-link>Archivo</a>
         <a class="site-nav__link" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Instagram ↗</a>
       </nav>
@@ -52,7 +55,7 @@ export function header(path = '/') {
     </div>
   </header>
   <div class="mobile-nav" id="mobile-nav" hidden>
-    <a href="/coleccion" data-link>Colección</a>
+    <a href="/colecciones" data-link>Colecciones</a>
     <a href="/archivo" data-link>Archivo</a>
     <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Instagram ↗</a>
     <small>${BRAND.since} · ${BRAND.city}</small>
@@ -94,7 +97,11 @@ export function footer() {
 
 export function pieceCard(piece, options = {}) {
   const images = photosFor(piece.photos);
-  const [cover, second] = images;
+  // como en Cole Buxton: producto limpio de portada, modelo al hover
+  const cover = piece.product
+    ? { src: piece.product.front, alt: `${piece.name} — frente` }
+    : images[0];
+  const second = images[0] ?? (piece.product ? { src: piece.product.back, alt: `${piece.name} — espalda` } : null);
   const loading = options.eager ? 'eager' : 'lazy';
 
   return `
@@ -167,7 +174,7 @@ export function homePage() {
     <div class="container">
       <div class="section-head">
         <h2 class="section-head__title">Colección</h2>
-        <a class="section-head__link" href="/coleccion" data-link>${esc(COLLECTION.tagline)}</a>
+        <a class="section-head__link" href="/coleccion" data-link>Ver colección</a>
       </div>
       <div class="piece-grid">
         ${PIECES.map((piece) => pieceCard(piece)).join('')}
@@ -207,8 +214,144 @@ export function catalogPage() {
   </section>`;
 }
 
+const collectionCard = (collection) => `
+  <a class="collection-card" href="/colecciones/${collection.slug}" data-link>
+    <span class="collection-card__media">
+      <img src="${collection.cover}" alt="Colección ${esc(collection.name)}" loading="lazy" />
+    </span>
+    <span class="collection-card__overlay">
+      <span class="collection-card__year">${esc(collection.year)}</span>
+      <span class="collection-card__name">${esc(collection.name)}</span>
+    </span>
+  </a>`;
+
+export function collectionsPage() {
+  return `
+  <div class="page-head container">
+    <p class="label label--muted">Concept Gallery — Archivo</p>
+    <h1 class="page-head__title">Colecciones</h1>
+    <div class="page-head__row">
+      <p>Conoce lo último en streetwear. Un recorrido por todas las colecciones de Concept Gallery, de Variety a Climax.</p>
+      <span class="label label--muted">${COLLECTIONS.length} colecciones</span>
+    </div>
+  </div>
+  <section class="section section--tight">
+    <div class="container">
+      <div class="collections-grid">
+        ${COLLECTIONS.map(collectionCard).join('')}
+      </div>
+    </div>
+  </section>`;
+}
+
+export function collectionDetailPage(collection) {
+  const [cover] = collection.images;
+  const posts = collection.posts ?? [];
+  const postPhotos = posts.reduce((total, post) => total + post.photos.length, 0);
+
+  return `
+  <section class="capsule-hero">
+    <img src="${cover}" alt="Colección ${esc(collection.name)}" loading="eager" />
+    <div class="capsule-hero__content container">
+      <span class="capsule-hero__index">Colección · ${esc(collection.year)}</span>
+      <h1 class="capsule-hero__title">${esc(collection.name)}</h1>
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="capsule-intro">
+      <p class="capsule-intro__body">${esc(collection.description)}</p>
+      <div class="capsule-intro__meta">
+        <div><span class="label">Colección</span><span>${esc(collection.name)}</span></div>
+        <div><span class="label">Año</span><span>${esc(collection.year)}</span></div>
+        <div><span class="label">Piezas</span><span>${collection.items?.length ?? 0}</span></div>
+      </div>
+    </div>
+  </div>
+
+  ${
+    collection.items?.length
+      ? `<section class="section section--tight">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-head__title">Piezas</h2>
+        <span class="label label--muted">${collection.items.length} referencias</span>
+      </div>
+      <div class="collection-items">
+        ${collection.items
+          .map((item) =>
+            item.piece && getPiece(item.piece)?.product
+              ? `<a class="collection-item" href="/pieza/${item.piece}" data-link>
+                  <img src="${getPiece(item.piece).product.front}" alt="${esc(collection.name)} · ${esc(getPiece(item.piece).name)}" loading="lazy" />
+                </a>`
+              : `<div class="collection-item">
+                  <img src="${item.image}" alt="${esc(collection.name)} · ${esc(item.code)}" loading="lazy" />
+                </div>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </section>`
+      : ''
+  }
+
+  ${
+    posts.length
+      ? `<section class="section section--tight">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-head__title">Instagram</h2>
+        <span class="label label--muted">${posts.length} publicaciones · ${postPhotos} fotos</span>
+      </div>
+      <div class="ig-posts">
+        ${posts
+          .map(
+            (post) => `<article class="ig-post">
+          <header class="ig-post__head">
+            <span class="label label--muted">${esc(post.date)}</span>
+            <p class="ig-post__caption">${esc(post.caption)}</p>
+            <a class="ig-post__link" href="${esc(post.url)}" target="_blank" rel="noreferrer">Ver publicación ↗</a>
+          </header>
+          <div class="ig-post__photos">
+            ${post.photos
+              .map(
+                (src) => `<figure><img src="${src}" alt="${esc(collection.name)} — ${esc(post.caption)}" loading="lazy" /></figure>`,
+              )
+              .join('')}
+          </div>
+        </article>`,
+          )
+          .join('')}
+      </div>
+    </div>
+  </section>`
+      : ''
+  }
+
+  ${
+    collection.current
+      ? `<div class="container collection-cta">
+    <a class="btn btn--solid" href="/coleccion" data-link>Ver la colección en la tienda</a>
+  </div>`
+      : ''
+  }
+
+  <a class="next-capsule container" href="/colecciones" data-link>
+    <span class="next-capsule__label">Volver</span>
+    <span class="next-capsule__name">Colecciones</span>
+    <span class="next-capsule__arrow">→</span>
+  </a>`;
+}
+
 export function piecePage(piece) {
-  const images = photosFor(piece.photos).slice(0, 4);
+  // separadas frente/espalda primero; después dos fotos de campaña
+  const product = piece.product
+    ? [
+        { src: piece.product.front, alt: `${piece.name} — frente` },
+        { src: piece.product.back, alt: `${piece.name} — espalda` },
+      ]
+    : [];
+  const images = [...product, ...photosFor(piece.photos).slice(0, 2)];
   const related = PIECES.filter((p) => p.slug !== piece.slug).slice(0, 3);
   const pricing = pricingFor(piece.slug);
   const sizes = sizesFor(piece);

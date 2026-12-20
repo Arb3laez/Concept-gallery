@@ -705,9 +705,12 @@ figure {
 }
 
 .piece-card__name {
-  font-family: var(--display);
-  font-size: clamp(19px, 1.7vw, 25px);
-  line-height: 1.05;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 .piece-card__index {
@@ -931,6 +934,167 @@ figure {
 }
 
 /* =========================================================
+   Colecciones (índice)
+   ========================================================= */
+
+.collections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+.collection-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+}
+
+.collection-item {
+  display: block;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.collection-item img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  transition: transform 1s var(--ease);
+}
+
+a.collection-item:hover img {
+  transform: scale(1.03);
+}
+
+.collection-cta {
+  padding-top: clamp(18px, 2.4vw, 30px);
+  padding-bottom: clamp(18px, 2.4vw, 30px);
+}
+
+.collection-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--paper-2);
+}
+
+.collection-card__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.collection-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+
+.collection-card:hover img {
+  transform: scale(1.035);
+}
+
+.collection-card__overlay {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px 20px;
+  color: var(--paper);
+  background: linear-gradient(180deg, rgba(15, 13, 11, 0) 0%, rgba(15, 13, 11, 0.72) 100%);
+  pointer-events: none;
+}
+
+.collection-card__year {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.collection-card__name {
+  font-family: var(--display);
+  font-size: clamp(28px, 3vw, 44px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 600px) {
+  .collections-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Instagram de cada colección */
+.ig-post {
+  display: block;
+}
+
+.ig-posts {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 3.4vw, 48px);
+}
+
+.ig-post__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ig-post__caption {
+  flex: 1 1 320px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.ig-post__link {
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.ig-post__photos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 0.9vw, 12px);
+}
+
+.ig-post__photos figure {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--paper-2);
+}
+
+.ig-post__photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 760px) {
+  .ig-post__photos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* =========================================================
    Página de pieza
    ========================================================= */
 
@@ -1038,6 +1202,7 @@ figure {
   font-style: italic;
   font-size: 13px;
   color: var(--muted);
+  margin-top: 2px;
 }
 
 .piece-buy__price {

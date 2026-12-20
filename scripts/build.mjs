@@ -34,6 +34,8 @@ fs.mkdirSync(dist, { recursive: true });
 fs.copyFileSync(path.join(root, 'index.html'), path.join(dist, 'index.html'));
 copyDir(path.join(root, 'src'), path.join(dist, 'src'));
 copyDir(path.join(root, 'public', 'catalog'), path.join(dist, 'catalog'));
+copyDir(path.join(root, 'public', 'collections'), path.join(dist, 'collections'));
+copyDir(path.join(root, 'public', 'products'), path.join(dist, 'products'));
 
 // Fallback de rutas del SPA (Netlify, Cloudflare Pages, Nginx con la misma regla)
 fs.writeFileSync(path.join(dist, '_redirects'), '/*    /index.html   200\n');
@@ -42,7 +44,8 @@ fs.writeFileSync(path.join(dist, '_redirects'), '/*    /index.html   200\n');
 fs.copyFileSync(path.join(dist, 'index.html'), path.join(dist, '404.html'));
 
 // robots + sitemap
-const routes = ['/', '/coleccion', '/archivo'];
+const routes = ['/', '/colecciones', '/coleccion', '/archivo'];
+for (const slug of ['private-show', 'love-and-friendship', 'variety']) routes.push(`/colecciones/${slug}`);
 for (const slug of ['amor', 'vida', 'alma', 'paz', 'basica-negra', 'basica-blanca']) {
   routes.push(`/pieza/${slug}`);
 }

@@ -9,12 +9,12 @@ const html = fs.readFileSync(viewsFile, 'utf8');
 const refs = new Set();
 for (const file of fs.readdirSync(path.join(root, '.smoke'))) {
   const content = fs.readFileSync(path.join(root, '.smoke', file), 'utf8');
-  for (const match of content.matchAll(/\/catalog\/[a-z0-9-]+\.(?:jpg|png)/g)) refs.add(match[0]);
+  for (const match of content.matchAll(/\/(?:collections\/(?:catalog|instagram)|catalog|products)\/[a-z0-9-]+\.(?:jpg|png)/g)) refs.add(match[0]);
 }
 
 let missing = 0;
 for (const ref of refs) {
-  const target = path.join(root, 'public', ref.replace('/catalog/', 'catalog/'));
+  const target = path.join(root, 'public', ref.replace(/^\//, ''));
   if (!fs.existsSync(target)) {
     missing += 1;
     console.log('FALTA', ref);
@@ -23,7 +23,7 @@ for (const ref of refs) {
 console.log(`referencias: ${refs.size}; faltantes: ${missing}`);
 
 // enlaces internos deben apuntar a rutas conocidas
-const routes = new Set(['/', '/coleccion', '/catalogo', '/archivo']);
+const routes = new Set(['/', '/colecciones', '/coleccion', '/catalogo', '/archivo']);
 const links = new Set();
 for (const file of fs.readdirSync(path.join(root, '.smoke'))) {
   const content = fs.readFileSync(path.join(root, '.smoke', file), 'utf8');
@@ -32,6 +32,6 @@ for (const file of fs.readdirSync(path.join(root, '.smoke'))) {
 const unknown = [...links].filter((href) => {
   if (href.startsWith('//') || href.startsWith('/catalog/')) return false;
   const base = href.split('#')[0] || '/';
-  return !routes.has(href) && !base.startsWith('/pieza/') && !routes.has(base);
+  return !routes.has(href) && !base.startsWith('/pieza/') && !base.startsWith('/colecciones/') && !routes.has(base);
 });
 console.log('enlaces internos:', links.size, '| desconocidos:', unknown.length ? unknown : 'ninguno');
