@@ -1099,19 +1099,19 @@ a.collection-item:hover img {
    ========================================================= */
 
 .piece-page {
-  padding-top: calc(var(--header-h) + clamp(18px, 2.4vw, 34px));
+  padding-top: var(--header-h);
 }
 
 .piece-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: clamp(26px, 4.5vw, 72px);
+  grid-template-columns: 49% minmax(0, 1fr);
+  gap: 0;
   align-items: start;
 }
 
 .piece-media {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 2px;
 }
 
@@ -1129,6 +1129,11 @@ a.collection-item:hover img {
   transition: transform 1s var(--ease);
 }
 
+/* la foto de producto usa el mismo encuadre 4:5 de la referencia */
+.piece-media figure:first-child img {
+  aspect-ratio: 4 / 5;
+}
+
 .piece-media figure:hover img {
   transform: scale(1.02);
 }
@@ -1137,7 +1142,10 @@ a.collection-item:hover img {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  max-width: 520px;
+  width: 100%;
+  max-width: 425px;
+  margin-left: clamp(36px, 9.4vw, 190px);
+  padding-top: clamp(40px, 7.5vw, 140px);
 }
 
 .piece-buy__collection {
@@ -1153,7 +1161,7 @@ a.collection-item:hover img {
 
 .piece-buy__title {
   font-family: var(--sans);
-  font-size: clamp(19px, 1.7vw, 24px);
+  font-size: clamp(16px, 1.2vw, 19px);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.15;
@@ -1161,11 +1169,13 @@ a.collection-item:hover img {
 }
 
 .piece-buy__concept {
-  margin-top: -8px;
-  font-family: var(--display);
-  font-style: italic;
-  font-size: clamp(20px, 1.8vw, 26px);
-  line-height: 1.1;
+  margin-top: -10px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -1245,12 +1255,13 @@ a.collection-item:hover img {
 }
 
 .sizes__options {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .size-option {
+  width: 64px;
   height: 56px;
   background: var(--paper-2);
   border: 1px solid transparent;
@@ -1504,16 +1515,14 @@ a.collection-item:hover img {
 
   .piece-buy {
     max-width: none;
+    margin-left: 0;
+    padding: 18px var(--gutter) 0;
   }
 }
 
 @media (max-width: 600px) {
   .piece-media {
     gap: 1px;
-  }
-
-  .sizes__options {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .buy-button {

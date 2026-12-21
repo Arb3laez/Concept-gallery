@@ -64,14 +64,16 @@ const cases = [
   { path: '/colecciones/private-show', title: 'Detalle Private Show', check: (d) => d.querySelectorAll('.collection-item').length === 4 && d.querySelectorAll('.ig-post__photos img').length === 18 },
   { path: '/colecciones/love-and-friendship', title: 'Detalle Love N Friendship', check: (d) => d.querySelectorAll('.collection-item').length === 2 && d.querySelectorAll('.ig-post__photos img').length === 6 },
   { path: '/pieza/amor', title: 'Pieza Amor', check: (d) =>
-      d.querySelectorAll('.piece-media figure').length === 4 &&
+      d.querySelectorAll('.piece-media figure').length === 3 &&
+      d.querySelectorAll('.piece-media img[src^="/products/"]').length === 1 &&
       d.querySelectorAll('[data-size]').length === 3 &&
       d.querySelectorAll('.details-row').length === 3 &&
       d.querySelector('.piece-buy__concept') !== null &&
-      d.querySelector('.piece-concept__text') !== null },
+      d.querySelector('.piece-concept__text') !== null &&
+      d.querySelector('.piece-buy .fit-block') !== null },
   { path: '/pieza/alma', title: 'Pieza Alma', check: (d) =>
-      d.querySelectorAll('.piece-media figure').length === 4 &&
-      d.querySelectorAll('.piece-media img[src^="/products/"]').length === 2 &&
+      d.querySelectorAll('.piece-media figure').length === 3 &&
+      d.querySelectorAll('.piece-media img[src^="/products/"]').length === 1 &&
       d.querySelectorAll('[data-size]').length === 3 },
   { path: '/pieza/basica-negra', title: 'Pieza Básica Negra', check: (d) => d.querySelectorAll('.piece-card').length === 3 },
   { path: '/capsula/amor', title: 'Cápsula obsoleta', check: (d) => d.querySelector('.notfound') !== null },

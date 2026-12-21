@@ -344,12 +344,9 @@ export function collectionDetailPage(collection) {
 }
 
 export function piecePage(piece) {
-  // separadas frente/espalda primero; después dos fotos de campaña
+  // una sola imagen de producto (frente) + dos fotos de campaña; sin espalda
   const product = piece.product
-    ? [
-        { src: piece.product.front, alt: `${piece.name} — frente` },
-        { src: piece.product.back, alt: `${piece.name} — espalda` },
-      ]
+    ? [{ src: piece.product.front, alt: `${piece.name} — frente` }]
     : [];
   const images = [...product, ...photosFor(piece.photos).slice(0, 2)];
   const related = PIECES.filter((p) => p.slug !== piece.slug).slice(0, 3);
@@ -369,80 +366,78 @@ export function piecePage(piece) {
 
   return `
   <div class="piece-page">
-    <div class="container">
-      <div class="piece-layout">
-        <div class="piece-media">
-          ${images.map((photo) => `<figure>${img(photo, '', 'lazy')}</figure>`).join('')}
+    <div class="piece-layout">
+      <div class="piece-media">
+        ${images.map((photo) => `<figure>${img(photo, '', 'lazy')}</figure>`).join('')}
+      </div>
+
+      <div class="piece-buy">
+        <a class="piece-buy__collection label label--muted" href="/coleccion" data-link>
+          Colección
+        </a>
+
+        <div class="piece-buy__head">
+          <h1 class="piece-buy__title">${esc(piece.name)}</h1>
+          ${pricing.priceCop ? `<p class="piece-buy__price">${formatCop(pricing.priceCop)}</p>` : ''}
         </div>
+        ${piece.concept ? `<p class="piece-buy__concept">${esc(piece.concept)}</p>` : ''}
 
-        <div class="piece-buy">
-          <a class="piece-buy__collection label label--muted" href="/coleccion" data-link>
-            Colección
-          </a>
-
-          <div class="piece-buy__head">
-            <h1 class="piece-buy__title">${esc(piece.name)}</h1>
-            ${pricing.priceCop ? `<p class="piece-buy__price">${formatCop(pricing.priceCop)}</p>` : ''}
+        <div class="sizes" data-sizes>
+          <div class="sizes__top">
+            <span data-size-label>Talla</span>
+            <a class="sizes__guide" href="#talla-y-ajuste">Guía de tallas</a>
           </div>
-          ${piece.concept ? `<p class="piece-buy__concept">${esc(piece.concept)}</p>` : ''}
-
-          <div class="sizes" data-sizes>
-            <div class="sizes__top">
-              <span data-size-label>Talla</span>
-              <a class="sizes__guide" href="#talla-y-ajuste">Guía de tallas</a>
-            </div>
-            <div class="sizes__options" role="radiogroup" aria-label="Talla de ${esc(piece.name)}">
-              ${sizes
-                .map(
-                  (size) => `
-                <button class="size-option${soldOut.includes(size) ? ' is-sold-out' : ''}" type="button"
-                  role="radio" aria-checked="false" data-size="${esc(size)}"
-                  ${soldOut.includes(size) ? 'disabled aria-disabled="true"' : ''}>
-                  ${esc(size)}
-                </button>`,
-                )
-                .join('')}
-            </div>
-          </div>
-
-          <div class="stock-row">
-            <span class="stock-row__left">
-              <span class="stock-dot" aria-hidden="true"></span>
-              Disponible bajo pedido
-            </span>
-            <span class="stock-row__right">Envío nacional · por coordinar</span>
-          </div>
-
-          ${buyAction}
-          <p class="buy-note">* Edición limitada — sin reposición. Producto no sujeto a descuento.</p>
-          <p class="piece-info__status" data-buy-status role="status" aria-live="polite"></p>
-
-          <div class="piece-concept">
-            <span class="label label--muted">${piece.concept ? 'Concepto' : 'Detalle'}</span>
-            <p class="piece-concept__text">${esc(piece.description)}</p>
-          </div>
-
-          <div class="fit-block" id="talla-y-ajuste">
-            <div class="fit-block__head"><span>Talla y ajuste</span><span>Oversize</span></div>
-            <ul class="fit-list">
-              <li>${esc(fitText)}</li>
-              <li>Tallas disponibles: ${sizes.join(' · ')}.</li>
-              <li>¿Dudas con la talla? Escríbenos antes de comprar.</li>
-            </ul>
-          </div>
-
-          <dl class="details-list">
-            ${extraDetails
+          <div class="sizes__options" role="radiogroup" aria-label="Talla de ${esc(piece.name)}">
+            ${sizes
               .map(
-                (detail) => `
-              <div class="details-row">
-                <dt>${esc(detail.label)}</dt>
-                <dd>${esc(detail.value)}</dd>
-              </div>`,
+                (size) => `
+              <button class="size-option${soldOut.includes(size) ? ' is-sold-out' : ''}" type="button"
+                role="radio" aria-checked="false" data-size="${esc(size)}"
+                ${soldOut.includes(size) ? 'disabled aria-disabled="true"' : ''}>
+                ${esc(size)}
+              </button>`,
               )
               .join('')}
-          </dl>
+          </div>
         </div>
+
+        <div class="stock-row">
+          <span class="stock-row__left">
+            <span class="stock-dot" aria-hidden="true"></span>
+            Disponible bajo pedido
+          </span>
+          <span class="stock-row__right">Envío nacional · por coordinar</span>
+        </div>
+
+        ${buyAction}
+        <p class="buy-note">* Edición limitada — sin reposición. Producto no sujeto a descuento.</p>
+        <p class="piece-info__status" data-buy-status role="status" aria-live="polite"></p>
+
+        <div class="piece-concept">
+          <span class="label label--muted">${piece.concept ? 'Concepto' : 'Detalle'}</span>
+          <p class="piece-concept__text">${esc(piece.description)}</p>
+        </div>
+
+        <div class="fit-block" id="talla-y-ajuste">
+          <div class="fit-block__head"><span>Talla y ajuste</span><span>Oversize</span></div>
+          <ul class="fit-list">
+            <li>${esc(fitText)}</li>
+            <li>Tallas disponibles: ${sizes.join(' · ')}.</li>
+            <li>¿Dudas con la talla? Escríbenos antes de comprar.</li>
+          </ul>
+        </div>
+
+        <dl class="details-list">
+          ${extraDetails
+            .map(
+              (detail) => `
+            <div class="details-row">
+              <dt>${esc(detail.label)}</dt>
+              <dd>${esc(detail.value)}</dd>
+            </div>`,
+            )
+            .join('')}
+        </dl>
       </div>
     </div>
 
