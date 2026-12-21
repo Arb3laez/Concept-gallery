@@ -130,7 +130,11 @@ const readJson = (req, limit = 10_000) =>
 
 /* ---------------------------------------------------------------- pedidos */
 
-const ORDERS_FILE = path.join(base, 'data', 'orders.jsonl');
+// data/ está fuera de git: los pedidos son datos operativos, no código.
+// ORDERS_FILE permite redirigirlos (las pruebas usan una carpeta temporal).
+const ORDERS_FILE = process.env.ORDERS_FILE
+  ? path.resolve(base, process.env.ORDERS_FILE)
+  : path.join(base, 'data', 'orders.jsonl');
 
 const recordOrder = (record) => {
   try {

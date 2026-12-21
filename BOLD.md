@@ -95,7 +95,7 @@ El servidor valida la talla contra ese run: si falta devuelve `size_required` y 
 
 ## Carrito y checkout
 
-El checkout del carrito envía `{ items: [{ slug, size, qty }] }` (máximo 8 líneas, 5 unidades por línea). El servidor recalcula cada precio, arma una sola orden con el total y registra el pedido en `data/orders.jsonl` antes de responder con la URL de Bold.
+El checkout del carrito envía `{ items: [{ slug, size, qty }] }` (máximo 8 líneas, 5 unidades por línea). El servidor recalcula cada precio, arma una sola orden con el total y registra el pedido en `data/orders.jsonl` antes de responder con la URL de Bold. La carpeta `data/` está en `.gitignore`: los pedidos no se versionan. La variable `ORDERS_FILE` cambia la ruta (las pruebas la apuntan a una carpeta temporal).
 
 Los ítems se describen en el campo `description` (por ejemplo `Amor M x1 · Vida — Long Walks L x2`). Para conciliar pedidos con el webhook, usa la `reference` que devuelve el endpoint.
 

@@ -1,4 +1,7 @@
+import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
 
 import { buildOrder, buildReference, createBoldLink, extractLinkUrl } from '../server/bold.js';
 import { PRICING } from '../src/data/pricing.js';
@@ -104,6 +107,11 @@ process.env.BOLD_API_KEY = 'llave-test';
 process.env.BOLD_API_BASE = 'http://127.0.0.1:5399';
 process.env.BASE_URL = 'https://conceptgallery.co';
 
+// los pedidos de prueba van a una carpeta temporal, nunca a data/orders.jsonl
+const ordersDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-orders-'));
+const ordersFile = path.join(ordersDir, 'orders.jsonl');
+process.env.ORDERS_FILE = ordersFile;
+
 mode = 'url';
 PRICING.amor.priceCop = 99000; // solo en memoria, para la prueba
 PRICING.vida.priceCop = 129000;
@@ -159,6 +167,16 @@ check('ítem sin precio → 409', unpriced.status === 409, String(unpriced.statu
 
 const badMethod = await fetch('http://127.0.0.1:5182/api/bold/link');
 check('GET → 405', badMethod.status === 405, String(badMethod.status));
+
+const recorded = fs.existsSync(ordersFile)
+  ? fs.readFileSync(ordersFile, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  : [];
+check('pedidos registrados en ORDERS_FILE', recorded.length === 2, String(recorded.length));
+check(
+  'pedido guarda solo referencia, ítems, total y fecha',
+  recorded.every((r) => Object.keys(r).sort().join() === 'createdAt,items,reference,total'),
+);
+fs.rmSync(ordersDir, { recursive: true, force: true });
 
 mock.close();
 console.log(failures === 0 ? '\nBold OK: unidad + e2e' : `\n${failures} fallos en Bold`);
