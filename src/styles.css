@@ -1129,9 +1129,16 @@ a.collection-item:hover img {
   transition: transform 1s var(--ease);
 }
 
-/* la foto de producto usa el mismo encuadre 4:5 de la referencia */
-.piece-media figure:first-child img {
-  aspect-ratio: 4 / 5;
+/* en escritorio la primera foto se ajusta al alto visible para que la
+   prenda completa quede dentro de la primera pantalla */
+@media (min-width: 1101px) {
+  .piece-media figure:first-child img {
+    aspect-ratio: auto;
+    height: calc(100svh - var(--header-h));
+    min-height: 600px;
+    object-fit: cover;
+    object-position: 50% 46%;
+  }
 }
 
 .piece-media figure:hover img {
