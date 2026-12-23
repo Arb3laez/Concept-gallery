@@ -54,28 +54,35 @@ async function load(path) {
 }
 
 const cases = [
-  { path: '/', title: 'Inicio', check: (d) => d.querySelectorAll('.piece-card').length === 6 && d.querySelector('[data-cart-checkout]') !== null && d.querySelector('[data-cart-open]') !== null && d.querySelector('#cart-drawer').hasAttribute('inert') },
-  { path: '/coleccion', title: 'Colección', check: (d) => d.querySelectorAll('.piece-card').length === 6 && d.querySelector('.piece-card__concept') !== null },
-  { path: '/catalogo', title: 'Catálogo (alias)', check: (d) => d.querySelectorAll('.piece-card').length === 6 },
-  { path: '/archivo', title: 'Archivo', check: (d) => d.querySelectorAll('.archive-item').length === 32 && d.querySelectorAll('[data-filter]').length === 8 },
-  { path: '/colecciones', title: 'Colecciones', check: (d) => d.querySelectorAll('.collection-card').length === 4 },
-  { path: '/colecciones/variety', title: 'Detalle Variety', check: (d) => d.querySelector('.capsule-hero') !== null && d.querySelector('h1')?.textContent.trim() === 'Variety' && d.querySelectorAll('.collection-item').length === 1 && d.querySelectorAll('.ig-post').length === 2 && d.querySelectorAll('.ig-post__photos img').length === 8 },
-  { path: '/colecciones/climax', title: 'Detalle Climax', check: (d) => d.querySelectorAll('.collection-item').length === 8 && d.querySelector('a[href="/coleccion"]') !== null && d.querySelectorAll('.ig-post').length === 6 && d.querySelectorAll('.ig-post__photos img').length === 25 },
-  { path: '/colecciones/private-show', title: 'Detalle Private Show', check: (d) => d.querySelectorAll('.collection-item').length === 4 && d.querySelectorAll('.ig-post__photos img').length === 18 },
-  { path: '/colecciones/love-and-friendship', title: 'Detalle Love N Friendship', check: (d) => d.querySelectorAll('.collection-item').length === 2 && d.querySelectorAll('.ig-post__photos img').length === 6 },
+  { path: '/', title: 'Inicio', check: (d) => d.querySelectorAll('.piece-card').length === 7 && d.querySelector('.hero__badge')?.textContent.includes('4 conceptos') && d.querySelector('[data-cart-checkout]') !== null && d.querySelector('[data-cart-open]') !== null && d.querySelector('#cart-drawer').hasAttribute('inert') },
+  { path: '/coleccion', title: 'Colección', check: (d) => d.querySelectorAll('.piece-card').length === 7 && d.querySelector('.piece-card__concept') !== null },
+  { path: '/catalogo', title: 'Catálogo (alias)', check: (d) => d.querySelectorAll('.piece-card').length === 7 },
+  { path: '/archivo', title: 'Archivo', check: (d) => d.querySelectorAll('.archive-item').length === 34 && d.querySelectorAll('[data-filter]').length === 9 },
+  { path: '/colecciones', title: 'Colecciones', check: (d) => d.querySelectorAll('.collection-card').length === 4 && d.querySelectorAll('.collection-card__bar').length === 4 && d.querySelectorAll('.collection-card__tag').length === 1 },
+  { path: '/colecciones/variety', title: 'Detalle Variety', check: (d) => d.querySelector('.capsule-hero') !== null && d.querySelector('h1')?.textContent.trim() === 'Variety' && d.querySelectorAll('a.shop-card[href^="/pieza/"]').length === 4 && d.querySelectorAll('.shop-card [src*="espalda"]').length === 0 && d.querySelector('a.shop-card[href="/pieza/archive-sample-tee"]') !== null && d.querySelectorAll('.shop-card [src*="espalda"]').length === 0 && d.querySelectorAll('.ig-post').length === 2 && d.querySelectorAll('.ig-post__photos img').length === 8 },
+  { path: '/colecciones/climax', title: 'Detalle Climax', check: (d) => d.querySelectorAll('.shop-card').length === 8 && d.querySelectorAll('a.shop-card[href^="/pieza/"]').length === 7 && d.querySelector('a.shop-card[href="/pieza/vida-mujer"]') !== null && d.querySelectorAll('.shop-card--no-sample').length === 0 && d.querySelectorAll('.shop-card [src*="espalda"]').length === 0 && d.querySelector('.shop-grid[data-view="product"]') !== null && d.querySelector('[data-view-toggle="model"][aria-pressed="false"]') !== null && d.querySelector('a[href="/coleccion"]') !== null && d.querySelectorAll('.ig-post').length === 6 && d.querySelectorAll('.ig-post__photos img').length === 25 },
+  { path: '/colecciones/private-show', title: 'Detalle Private Show', check: (d) => d.querySelectorAll('a.shop-card[href^="/pieza/private-show-"]').length === 5 && d.querySelectorAll('.shop-card [src*="espalda"]').length === 0 && d.querySelectorAll('.shop-card--no-sample').length === 0 && d.querySelectorAll('.shop-card__sizes').length === 0 && d.querySelectorAll('.ig-post__photos img').length === 18 },
+  { path: '/pieza/private-show-advisory', title: 'Pieza de archivo', check: (d) => d.querySelector('h1')?.textContent.trim() === 'Advisory Black Tee' && d.querySelectorAll('.piece-media__item').length === 3 && d.querySelector('.piece-media img[src*="espalda"]') === null && d.querySelector('[data-add-to-cart]') === null && d.querySelector('[data-sizes]') === null && d.querySelector('a[href="/colecciones/private-show"]') !== null && d.querySelectorAll('.piece-related .piece-card').length === 4 },
+  { path: '/colecciones/love-and-friendship', title: 'Detalle Love N Friendship', check: (d) => d.querySelectorAll('a.shop-card[href^="/pieza/"]').length === 2 && d.querySelector('.shop-card__name')?.textContent === 'Red Heart Tee' && d.querySelectorAll('.shop-card [src*="espalda"]').length === 0 && d.querySelectorAll('.ig-post__photos img').length === 6 },
   { path: '/pieza/amor', title: 'Pieza Amor', check: (d) =>
-      d.querySelectorAll('.piece-media figure').length === 3 &&
+      // producto + 4 fotos de campaña (número par para la cuadrícula 2×2)
+      d.querySelectorAll('.piece-media figure').length === 5 &&
+      d.querySelectorAll('.piece-media [data-zoom]').length === 5 &&
       d.querySelectorAll('.piece-media img[src^="/products/"]').length === 1 &&
+      d.querySelector('.piece-media img[fetchpriority="high"]')?.getAttribute('src') === '/products/amor-frente.jpg' &&
       d.querySelectorAll('[data-size]').length === 3 &&
-      d.querySelectorAll('.details-row').length === 3 &&
+      d.querySelectorAll('.piece-section').length === 4 &&
+      d.querySelector('.piece-buy #talla-y-ajuste') !== null &&
       d.querySelector('.piece-buy__concept') !== null &&
       d.querySelector('.piece-concept__text') !== null &&
-      d.querySelector('.piece-buy .fit-block') !== null },
+      d.querySelector('.piece-crumbs [aria-current="page"]')?.textContent.trim() === 'Amor' },
   { path: '/pieza/alma', title: 'Pieza Alma', check: (d) =>
       d.querySelectorAll('.piece-media figure').length === 3 &&
       d.querySelectorAll('.piece-media img[src^="/products/"]').length === 1 &&
       d.querySelectorAll('[data-size]').length === 3 },
-  { path: '/pieza/basica-negra', title: 'Pieza Básica Negra', check: (d) => d.querySelectorAll('.piece-card').length === 3 },
+  { path: '/pieza/basica-negra', title: 'Pieza Básica Negra', check: (d) =>
+      d.querySelectorAll('.piece-related .piece-card').length === 4 &&
+      d.querySelector('.piece-related a[href="/pieza/basica-negra"]') === null },
   { path: '/capsula/amor', title: 'Cápsula obsoleta', check: (d) => d.querySelector('.notfound') !== null },
   { path: '/no-existe', title: '404', check: (d) => d.querySelector('.notfound') !== null },
 ];

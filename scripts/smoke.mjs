@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { COLLECTIONS, PIECES } from '../src/data/catalog.js';
+import { ARCHIVE_PIECES, COLLECTIONS, PIECES } from '../src/data/catalog.js';
 import {
   archivePage,
   catalogPage,
@@ -22,9 +22,11 @@ const pages = {
   archivo: archivePage(),
   gracias: thanksPage(),
   '404': notFoundPage(),
-  ['pieza-' + PIECES[0].slug]: piecePage(PIECES[0]),
-  ['coleccion-' + COLLECTIONS[1].slug]: collectionDetailPage(COLLECTIONS[1]),
 };
+// todas las colecciones y fichas, también las de archivo: check-assets revisa
+// las imágenes que salen en estas páginas
+for (const collection of COLLECTIONS) pages['coleccion-' + collection.slug] = collectionDetailPage(collection);
+for (const piece of [...PIECES, ...ARCHIVE_PIECES]) pages['pieza-' + piece.slug] = piecePage(piece);
 
 let failures = 0;
 
@@ -55,7 +57,7 @@ for (const collection of COLLECTIONS.filter((item) => !item.current)) {
   }
 }
 for (const piece of PIECES) {
-  const html = piecePage(piece);
+  const html = pages['pieza-' + piece.slug];
   if (!html.includes(piece.name) || !html.includes(piece.photos.length ? '/catalog/' : '')) {
     failures += 1;
     console.log(`✗ pieza ${piece.slug} incompleta`);

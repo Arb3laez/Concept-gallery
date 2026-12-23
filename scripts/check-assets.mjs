@@ -9,7 +9,7 @@ const html = fs.readFileSync(viewsFile, 'utf8');
 const refs = new Set();
 for (const file of fs.readdirSync(path.join(root, '.smoke'))) {
   const content = fs.readFileSync(path.join(root, '.smoke', file), 'utf8');
-  for (const match of content.matchAll(/\/(?:collections\/(?:catalog|instagram)|catalog|products)\/[a-z0-9-]+\.(?:jpg|png)/g)) refs.add(match[0]);
+  for (const match of content.matchAll(/\/(?:collections(?:\/(?:catalog|instagram|samples))?|catalog|products)\/[a-z0-9-]+\.(?:jpg|png|mp4)/g)) refs.add(match[0]);
 }
 
 let missing = 0;

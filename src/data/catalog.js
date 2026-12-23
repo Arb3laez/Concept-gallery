@@ -53,6 +53,12 @@ export const PHOTOS = [
   photo('TRANS-404/03', 'trans-404-03.jpg', 'Transición a la Básica Negra: brazos en movimiento sobre fondo gris.'),
 ];
 
+// Vida Mujer: fotos de la colección Climax fuera de /catalog
+PHOTOS.push(
+  { ref: 'VIDA-MUJER/01', src: '/collections/catalog/climax-W001.jpg', alt: 'Modelo con la camiseta corta Vida Mujer.' },
+  { ref: 'VIDA-MUJER/02', src: '/collections/instagram/climax-29-12-2025-04.jpg', alt: 'Detalle del estampado de montañas de Vida Mujer.' },
+);
+
 export const photoByRef = Object.fromEntries(PHOTOS.map((p) => [p.ref, p]));
 
 export const photosFor = (refs) => refs.map((ref) => photoByRef[ref]).filter(Boolean);
@@ -86,6 +92,22 @@ export const PIECES = [
     photos: ['VIDA/02', 'VIDA/01', 'VIDA/03', 'VIDA/04', 'VIDA/06', 'VIDA/09'],
   },
   {
+    slug: 'vida-mujer',
+    name: 'Vida Mujer',
+    product: { front: '/products/vida-mujer-frente.jpg', back: '/products/vida-mujer-espalda.jpg' },
+    concept: 'The art of existing',
+    colorway: 'Blanco / Montañas',
+    description:
+      'La versión corta de Vida. La vida es un movimiento constante de experiencias, cambios y descubrimientos que construyen nuestra identidad. Vestir la vida es llevar consigo la esencia de aquello que nos transforma y nos permite sentirnos vivos.',
+    details: [
+      { label: 'Corte', value: 'Crop, hombro caído y manga corta.' },
+      { label: 'Estampado', value: 'Montañas al frente y Long Walks Take Time de gran formato en la espalda.' },
+      { label: 'Edición', value: 'Primera edición — 2026.' },
+      { label: 'Entrega', value: 'Coordinamos por Instagram. Cobertura nacional.' },
+    ],
+    photos: ['VIDA-MUJER/01', 'VIDA-MUJER/02'],
+  },
+  {
     slug: 'amor',
     name: 'Amor',
     product: { front: '/products/amor-frente.jpg', back: '/products/amor-espalda.jpg' },
@@ -111,7 +133,7 @@ export const PIECES = [
       'El alma representa aquello que somos más allá de lo visible. Es nuestra esencia, identidad y autenticidad. Vestir el alma es permitir que lo exterior sea un reflejo de nuestro mundo interior, entendiendo que la verdadera expresión nace de aquello que nos hace únicos.',
     details: [
       { label: 'Corte', value: 'Oversize, hombro caído y manga amplia.' },
-      { label: 'Estampado', value: 'Composición en graffiti azul oscuro entre una estrella y un átomo.' },
+      { label: 'Estampado', value: 'Frente con CLIMAX en graffiti y el texto de la colección; espalda con CLIMAX entre una estrella y un átomo.' },
       { label: 'Edición', value: 'Primera edición — 2026.' },
       { label: 'Entrega', value: 'Coordinamos por Instagram. Cobertura nacional.' },
     ],
@@ -167,7 +189,104 @@ export const PIECES = [
   },
 ];
 
-export const getPiece = (slug) => PIECES.find((p) => p.slug === slug);
+/**
+ * Piezas de colecciones pasadas: tienen ficha (samples, fotos y zoom) como las
+ * de Climax, pero no se venden. No entran en la tienda, el inicio ni el archivo.
+ * `gallery` son sus fotos con modelo, fuera de /catalog.
+ */
+const archivePiece = (collection, slug, name, colorway, description, print, front, back, gallery) => ({
+  slug,
+  name,
+  archive: true,
+  collection,
+  concept: null,
+  colorway,
+  product: { front, back },
+  description,
+  details: [
+    { label: 'Corte', value: 'Oversize, hombro caído y manga corta.' },
+    { label: 'Estampado', value: print },
+    { label: 'Disponibilidad', value: 'Pieza de archivo. Sin reposición.' },
+  ],
+  gallery: gallery.map(([src, alt]) => ({ src, alt })),
+});
+
+const VARIETY_TEXT = 'Pieza de Variety (2024), la colección con la que empezó Concept Gallery.';
+const PS_TEXT = 'Pieza de Private Show (2024), la colección inspirada en nuestro primer show privado: house old school e intimidad de los encuentros caseros.';
+
+export const ARCHIVE_PIECES = [
+  archivePiece('private-show', 'private-show-dice', 'Dice White Tee', 'Blanco / Amarillo y verde', PS_TEXT,
+    'Concept Gallery en amarillo al pecho; espalda con Private Show, flor y dados.',
+    '/collections/samples/private-show-001-frente.jpg', '/collections/samples/private-show-001-espalda.jpg', [
+      ['/collections/catalog/private-show-001.jpg', 'Modelo de espaldas con la Dice White Tee.'],
+      ['/collections/instagram/private-show-08-12-2024-03.jpg', 'Frente de la Dice White Tee.'],
+    ]),
+  archivePiece('private-show', 'private-show-colorful', 'Colorful White Tee', 'Blanco / Azul cielo y amarillo', PS_TEXT,
+    'Private Show en letra cursiva azul con flor amarilla y Concept Gallery al frente.',
+    '/collections/samples/private-show-002-frente.jpg', '/collections/samples/private-show-002-espalda.jpg', [
+      ['/collections/catalog/private-show-002.jpg', 'Modelo con la Colorful White Tee.'],
+      ['/collections/instagram/private-show-07-12-2024-04.jpg', 'Modelo sentado con la Colorful White Tee.'],
+    ]),
+  archivePiece('private-show', 'private-show-advisory', 'Advisory Black Tee', 'Negro / Parche blanco', PS_TEXT,
+    'Parche Advisory al pecho; Concept Gallery pequeño en la espalda.',
+    '/collections/samples/private-show-003-frente.jpg', '/collections/samples/private-show-003-espalda.jpg', [
+      ['/collections/catalog/private-show-003.jpg', 'Modelo con la Advisory Black Tee.'],
+      ['/collections/instagram/private-show-07-12-2024-05.jpg', 'Modelo recostada con la Advisory Black Tee.'],
+    ]),
+  archivePiece('private-show', 'private-show-our-first', 'Our First Private Show Tee', 'Crudo / Azul oscuro', PS_TEXT,
+    'Logo pequeño al pecho; espalda con Our First Private Show, This Is Not A Dream, This Is A Reality.',
+    '/collections/samples/private-show-004-frente.jpg', '/collections/samples/private-show-004-espalda.jpg', [
+      ['/collections/catalog/private-show-004.jpg', 'Modelo de espaldas con la Our First Private Show Tee.'],
+      ['/collections/private-show-1.jpg', 'Espalda de la Our First Private Show Tee.'],
+    ]),
+  archivePiece('private-show', 'private-show-blue', 'Concept Gallery Blue Tee', 'Azul rey / Blanco', PS_TEXT,
+    'ConceptGallery y dos símbolos al frente; NotForResale en la espalda.',
+    '/collections/samples/private-show-005-frente.jpg', '/collections/samples/private-show-005-espalda.jpg', [
+      ['/collections/private-show-2.jpg', 'Modelo con la Concept Gallery Blue Tee.'],
+      ['/collections/private-show-3.jpg', 'Pareja de espaldas con la Concept Gallery Blue Tee.'],
+    ]),
+  archivePiece('love-and-friendship', 'red-heart-tee', 'Red Heart Tee', 'Negro / Rojo y blanco',
+    'Pieza de Love N Friendship (2024), la cápsula dedicada al amor y la amistad.',
+    'CG con corazón rojo y love and friendship pequeño al pecho; en grande sobre un corazón rojo en la espalda.',
+    '/collections/samples/love-and-friendship-001-frente.jpg', '/collections/samples/love-and-friendship-001-espalda.jpg', [
+      ['/collections/instagram/love-and-friendship-12-09-2024-03.jpg', 'Modelo de espaldas con la Red Heart Tee.'],
+      ['/collections/instagram/love-and-friendship-12-09-2024-02.jpg', 'Modelo de frente con la Red Heart Tee.'],
+    ]),
+  archivePiece('love-and-friendship', 'cg-blue-tee', 'CG Blue Tee', 'Azul cielo / Blanco',
+    'Pieza de Love N Friendship (2024), la cápsula dedicada al amor y la amistad.',
+    'CG con corazón al pecho; en grande con Love And Friendship Day 15/09 en la espalda.',
+    '/collections/samples/love-and-friendship-002-frente.jpg', '/collections/samples/love-and-friendship-002-espalda.jpg', [
+      ['/collections/instagram/love-and-friendship-12-09-2024-05.jpg', 'Modelo mostrando la espalda de la CG Blue Tee.'],
+      ['/collections/instagram/love-and-friendship-12-09-2024-06.jpg', 'Detalle del cuello de la CG Blue Tee.'],
+    ]),
+  archivePiece('variety', 'cpt-purple-tee', 'CPT Purple Tee', 'Morado / Blanco y negro', VARIETY_TEXT,
+    'CPT y flor negra con Not For Resale al frente; Concept Gallery Not For Resale con la flor encima en la espalda.',
+    '/collections/samples/variety-001-frente.jpg', '/collections/samples/variety-001-espalda.jpg', [
+      ['/collections/instagram/variety-30-07-2024-03.jpg', 'Modelo caminando con la CPT Purple Tee.'],
+    ]),
+  archivePiece('variety', 'archive-sample-tee', 'Archive Sample Tee', 'Blanco / Rojo',
+    VARIETY_TEXT,
+    'Sample y CG al frente; en la espalda, flor roja, Concept Gallery Archive 2024 Collection y el manifiesto de la colección.',
+    '/collections/samples/variety-002-frente.jpg', '/collections/samples/variety-002-espalda.jpg', [
+      ['/collections/variety-2.jpg', 'Modelo de espaldas con la Archive Sample Tee.'],
+      ['/collections/instagram/variety-30-07-2024-01.jpg', 'Portada de Variety con la Archive Sample Tee.'],
+    ]),
+  archivePiece('variety', 'not-for-resale-brown-tee', 'Not For Resale Brown Tee', 'Café / Blanco', VARIETY_TEXT,
+    'Flor blanca con Not For Resale al frente; Not For Resale, Concept Gallery y Est. 2024 en la espalda.',
+    '/collections/samples/variety-003-frente.jpg', '/collections/samples/variety-003-espalda.jpg', [
+      ['/collections/variety-3.jpg', 'Modelo sentado con la Not For Resale Brown Tee.'],
+      ['/collections/instagram/variety-30-07-2024-02.jpg', 'Modelo de espaldas con la Not For Resale Brown Tee.'],
+    ]),
+  archivePiece('variety', 'sponsor-here-tee', 'Sponsor Here Tee', 'Crudo / Vinotinto', VARIETY_TEXT,
+    'Concept Gallery con florecita, flor vinotinto y Sponsor Here en contorno al frente; Staff Only en la espalda.',
+    '/collections/samples/variety-004-frente.jpg', '/collections/samples/variety-004-espalda.jpg', [
+      ['/collections/variety-1.jpg', 'Modelo con la Sponsor Here Tee.'],
+      ['/collections/instagram/variety-30-07-2024-04.jpg', 'Modelo con la Sponsor Here Tee estirando la mano.'],
+    ]),
+];
+
+export const getPiece = (slug) =>
+  PIECES.find((p) => p.slug === slug) ?? ARCHIVE_PIECES.find((p) => p.slug === slug);
 
 /** A qué pieza pertenece una foto (para los filtros del archivo). */
 export const pieceOfPhoto = (ref) => PIECES.find((p) => p.photos.includes(ref))?.slug ?? 'trans';
@@ -176,6 +295,16 @@ export const pieceOfPhoto = (ref) => PIECES.find((p) => p.photos.includes(ref))?
 /**
  * Colecciones de la marca. Las tres primeras vienen del lookbook
  * («Not For Resale.pdf»); la última es la colección vigente de la tienda.
+ *
+ * Campos de imagen:
+ * - poster: tarjeta vertical en /colecciones (si falta, se usa cover).
+ * - hero: fotos de la portada de la colección (si falta, images).
+ * - video: MP4 corto y sin sonido. Si existe, reemplaza al póster y a la
+ *   portada; las fotos quedan como imagen de carga.
+ * - items[].image: foto con modelo. items[].sample / sampleBack: la prenda
+ *   sola en fondo de estudio (vista «Producto»). Las piezas de la tienda
+ *   (items[].piece) toman el sample de su ficha. La espalda no se muestra en
+ *   la web (ni en tarjetas ni en fichas); queda solo como dato.
  */
 export const COLLECTIONS = [
   {
@@ -187,7 +316,11 @@ export const COLLECTIONS = [
     description:
       'Para acercarnos a nuestro propósito, desarrollamos nuestro concepto más reciente hasta la fecha, construido alrededor de cuatro ideas fundamentales: PAZ, AMOR, VIDA y ALMA.',
     cover: '/collections/climax-1.jpg',
+    poster: '/collections/catalog/climax-003.jpg',
     images: ['/collections/climax-1.jpg', '/collections/climax-2.jpg'],
+    // portada de la página: tres fotos verticales de ≥830 px de ancho, para
+    // que en la franja ancha se reduzcan en vez de estirarse
+    hero: ['/collections/catalog/climax-003.jpg', '/collections/catalog/climax-001.jpg', '/collections/climax-2.jpg'],
     items: [
       { code: '001', image: '/collections/catalog/climax-001.jpg', piece: 'amor' },
       { code: '002', image: '/collections/catalog/climax-002.jpg', piece: 'paz' },
@@ -195,8 +328,15 @@ export const COLLECTIONS = [
       { code: '004', image: '/collections/catalog/climax-004.jpg', piece: 'alma' },
       { code: '005', image: '/collections/catalog/climax-005.jpg', piece: 'basica-blanca' },
       { code: '006', image: '/collections/catalog/climax-006.jpg', piece: 'basica-negra' },
-      { code: 'W001', image: '/collections/catalog/climax-W001.jpg' },
-      { code: 'W002', image: '/collections/catalog/climax-W002.jpg' },
+      { code: 'W001', image: '/collections/catalog/climax-W001.jpg', piece: 'vida-mujer' },
+      // versión de mujer de Paz: mismo sample que la pieza
+      {
+        code: 'W002',
+        name: 'Paz — Mujer',
+        image: '/collections/catalog/climax-W002.jpg',
+        sample: '/products/paz-frente.jpg',
+        sampleBack: '/products/paz-espalda.jpg',
+      },
     ],
   },
   {
@@ -211,11 +351,13 @@ export const COLLECTIONS = [
       '/collections/private-show-2.jpg',
       '/collections/private-show-3.jpg',
     ],
+    hero: ['/collections/private-show-1.jpg', '/collections/private-show-2.jpg', '/collections/private-show-3.jpg'],
     items: [
-      { code: '001', image: '/collections/catalog/private-show-001.jpg' },
-      { code: '002', image: '/collections/catalog/private-show-002.jpg' },
-      { code: '003', image: '/collections/catalog/private-show-003.jpg' },
-      { code: '004', image: '/collections/catalog/private-show-004.jpg' },
+      { code: '001', image: '/collections/catalog/private-show-001.jpg', piece: 'private-show-dice' },
+      { code: '002', image: '/collections/catalog/private-show-002.jpg', piece: 'private-show-colorful' },
+      { code: '003', image: '/collections/catalog/private-show-003.jpg', piece: 'private-show-advisory' },
+      { code: '004', image: '/collections/catalog/private-show-004.jpg', piece: 'private-show-our-first' },
+      { code: '005', image: '/collections/private-show-2.jpg', piece: 'private-show-blue' },
     ],
   },
   {
@@ -226,9 +368,14 @@ export const COLLECTIONS = [
       'Decidimos crear una pequeña cápsula dedicada al amor y la amistad, pensada para todos aquellos enamorados que forman parte de nuestro universo. Un espacio donde la paz y el amor encuentran su lugar, incluso dentro de una realidad distópica que constantemente cuestiona la posibilidad de alcanzar estos ideales utópicos.',
     cover: '/collections/love-and-friendship-1.jpg',
     images: ['/collections/love-and-friendship-1.jpg'],
+    hero: [
+      '/collections/love-and-friendship-1.jpg',
+      '/collections/instagram/love-and-friendship-12-09-2024-02.jpg',
+      '/collections/instagram/love-and-friendship-12-09-2024-05.jpg',
+    ],
     items: [
-      { code: '001', image: '/collections/catalog/love-and-friendship-001.jpg' },
-      { code: '002', image: '/collections/catalog/love-and-friendship-002.jpg' },
+      { code: '001', image: '/collections/instagram/love-and-friendship-12-09-2024-03.jpg', piece: 'red-heart-tee' },
+      { code: '002', image: '/collections/instagram/love-and-friendship-12-09-2024-05.jpg', piece: 'cg-blue-tee' },
     ],
   },
   {
@@ -239,7 +386,13 @@ export const COLLECTIONS = [
       'Iniciamos nuestro recorrido por este universo distópico con una colección introductoria que busca acercarte a nuestra visión, permitirte comprender las dinámicas de nuestro mundo y descubrir, a través de nuestras prendas, la esencia de nuestra propuesta.',
     cover: '/collections/variety-1.jpg',
     images: ['/collections/variety-1.jpg', '/collections/variety-2.jpg', '/collections/variety-3.jpg'],
-    items: [{ code: '002', image: '/collections/catalog/variety-002.jpg' }],
+    hero: ['/collections/variety-1.jpg', '/collections/variety-2.jpg', '/collections/variety-3.jpg'],
+    items: [
+      { code: '001', image: '/collections/instagram/variety-30-07-2024-03.jpg', piece: 'cpt-purple-tee' },
+      { code: '002', image: '/collections/variety-2.jpg', piece: 'archive-sample-tee' },
+      { code: '003', image: '/collections/variety-3.jpg', piece: 'not-for-resale-brown-tee' },
+      { code: '004', image: '/collections/variety-1.jpg', piece: 'sponsor-here-tee' },
+    ],
   },
 ];
 

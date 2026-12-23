@@ -19,6 +19,7 @@ export const BASE_PRICE_COP = 170000;
 export const PRICING = {
   amor: { priceCop: BASE_PRICE_COP, boldLink: null },
   vida: { priceCop: BASE_PRICE_COP, boldLink: null },
+  'vida-mujer': { priceCop: BASE_PRICE_COP, boldLink: null },
   alma: { priceCop: BASE_PRICE_COP, boldLink: null },
   paz: { priceCop: BASE_PRICE_COP, boldLink: null },
   'basica-negra': { priceCop: BASE_PRICE_COP, boldLink: null },

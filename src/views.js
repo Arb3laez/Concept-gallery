@@ -2,6 +2,7 @@ import { pricingFor, formatCop } from './data/pricing.js';
 import {
   BRAND,
   COLLECTION,
+  ARCHIVE_PIECES,
   COLLECTIONS,
   MANIFESTO,
   PIECES,
@@ -22,8 +23,8 @@ const esc = (value) =>
     "'": '&#39;',
   })[char]);
 
-const img = (photo, className, loading = 'lazy') =>
-  `<img class="${className}" src="${photo.src}" alt="${esc(photo.alt)}" loading="${loading}" decoding="async" />`;
+const img = (photo, className, loading = 'lazy', extra = '') =>
+  `<img class="${className}" src="${photo.src}" alt="${esc(photo.alt)}" loading="${loading}" decoding="async"${extra ? ` ${extra}` : ''} />`;
 
 /* ---------------------------------------------------------------- chrome */
 
@@ -96,7 +97,7 @@ export function footer() {
 /* ---------------------------------------------------------------- piezas */
 
 export function pieceCard(piece, options = {}) {
-  const images = photosFor(piece.photos);
+  const images = piece.gallery ?? photosFor(piece.photos);
   // como en Cole Buxton: producto limpio de portada, modelo al hover
   const cover = piece.product
     ? { src: piece.product.front, alt: `${piece.name} — frente` }
@@ -134,7 +135,8 @@ const archiveFigure = (ref) => {
 export function homePage() {
   const hero = photoByRef['TRANS/01'];
   const features = ['TRANS/01', 'AMOR/02', 'VIDA/02', 'CLIMAX/01'];
-  const concepts = PIECES.filter((piece) => piece.concept).length;
+  // Vida y Vida Mujer comparten concepto: se cuentan conceptos distintos
+  const concepts = new Set(PIECES.map((piece) => piece.concept).filter(Boolean)).size;
 
   return `
   <section class="hero">
@@ -214,44 +216,91 @@ export function catalogPage() {
   </section>`;
 }
 
-const collectionCard = (collection) => `
+/** Video en loop sin sonido con la foto como imagen de carga, o solo la foto. */
+const mediaFor = (collection, src, className, loading = 'lazy') =>
+  collection.video
+    ? `<video class="${className}" src="${esc(collection.video)}" poster="${src}" autoplay muted loop playsinline preload="${loading === 'eager' ? 'auto' : 'metadata'}" aria-hidden="true"></video>`
+    : `<img class="${className}" src="${src}" alt="Colección ${esc(collection.name)}" loading="${loading}" decoding="async" />`;
+
+const collectionCard = (collection, index) => `
   <a class="collection-card" href="/colecciones/${collection.slug}" data-link>
     <span class="collection-card__media">
-      <img src="${collection.cover}" alt="Colección ${esc(collection.name)}" loading="lazy" />
+      ${mediaFor(collection, collection.poster ?? collection.cover, 'collection-card__img', index < 3 ? 'eager' : 'lazy')}
+      ${collection.current ? '<span class="collection-card__tag">Nueva</span>' : ''}
     </span>
-    <span class="collection-card__overlay">
-      <span class="collection-card__year">${esc(collection.year)}</span>
+    <span class="collection-card__bar">
       <span class="collection-card__name">${esc(collection.name)}</span>
     </span>
   </a>`;
 
 export function collectionsPage() {
   return `
-  <div class="page-head container">
-    <p class="label label--muted">Concept Gallery — Archivo</p>
-    <h1 class="page-head__title">Colecciones</h1>
-    <div class="page-head__row">
-      <p>Conoce lo último en streetwear. Un recorrido por todas las colecciones de Concept Gallery, de Variety a Climax.</p>
-      <span class="label label--muted">${COLLECTIONS.length} colecciones</span>
-    </div>
+  <div class="collections-head container">
+    <nav class="piece-crumbs collections-head__crumbs" aria-label="Ruta">
+      <a href="/" data-link>Inicio</a><span aria-hidden="true">›</span><span aria-current="page">Colecciones</span>
+    </nav>
+    <h1 class="collections-head__title">Colecciones</h1>
+    <p class="collections-head__intro">Conoce lo último en streetwear. Descubre las colecciones de Concept Gallery, de Variety a Climax.</p>
   </div>
-  <section class="section section--tight">
-    <div class="container">
-      <div class="collections-grid">
-        ${COLLECTIONS.map(collectionCard).join('')}
-      </div>
-    </div>
+  <section class="collections-grid" aria-label="${COLLECTIONS.length} colecciones">
+    ${COLLECTIONS.map(collectionCard).join('')}
   </section>`;
 }
 
+/**
+ * Una prenda de la colección como en una tienda: sample de estudio en la
+ * vista «Producto», foto con modelo en «Modelo» y la otra al pasar el mouse.
+ * Las piezas a la venta enlazan a su ficha con precio y tallas.
+ */
+function collectionItemCard(collection, item) {
+  const piece = item.piece ? getPiece(item.piece) : null;
+  const name = piece?.name ?? item.name ?? `${collection.name} ${item.code}`;
+  const sample = piece?.product?.front ?? item.sample;
+  const model = item.image;
+  const price = piece ? pricingFor(piece.slug).priceCop : null;
+  const soldOut = piece?.soldOut ?? [];
+  const tag = piece ? 'a' : 'div';
+  const href = piece ? ` href="/pieza/${piece.slug}" data-link` : '';
+
+  // sin sample, la tarjeta muestra la foto con modelo en las dos vistas.
+  // al pasar el mouse sale la foto con modelo, nunca la espalda
+  const layers = sample
+    ? `<img class="shop-card__img shop-card__img--product" src="${sample}" alt="${esc(name)} — producto" loading="lazy" decoding="async" />
+       <img class="shop-card__img shop-card__img--model" src="${model}" alt="${esc(name)} — con modelo" loading="lazy" decoding="async" />`
+    : `<img class="shop-card__img shop-card__img--only" src="${model}" alt="${esc(name)}" loading="lazy" decoding="async" />`;
+
+  return `
+  <${tag} class="shop-card${sample ? '' : ' shop-card--no-sample'}"${href}>
+    <span class="shop-card__media">${layers}</span>
+    <span class="shop-card__meta">
+      <span class="shop-card__name">${esc(name)}</span>
+      <span class="shop-card__price">${price ? formatCop(price) : 'Archivo'}</span>
+      ${
+        piece && !piece.archive
+          ? `<span class="shop-card__sizes">${sizesFor(piece)
+              .map((size) => `<span${soldOut.includes(size) ? ' class="is-sold-out" title="Agotada"' : ''}>${size}</span>`)
+              .join('')}</span>`
+          : `<span class="shop-card__note">Colección ${esc(collection.year)} · Ref. ${esc(item.code)}</span>`
+      }
+    </span>
+  </${tag}>`;
+}
+
 export function collectionDetailPage(collection) {
-  const [cover] = collection.images;
+  const heroImages = (collection.hero ?? collection.images).slice(0, 3);
   const posts = collection.posts ?? [];
   const postPhotos = posts.reduce((total, post) => total + post.photos.length, 0);
 
   return `
   <section class="capsule-hero">
-    <img src="${cover}" alt="Colección ${esc(collection.name)}" loading="eager" />
+    <div class="capsule-hero__media">
+      ${collection.video ? mediaFor(collection, heroImages[0], 'capsule-hero__video', 'eager') : heroImages
+        .map(
+          (src, index) =>
+            `<img src="${src}" alt="Colección ${esc(collection.name)} — foto ${index + 1}" loading="eager" decoding="async"${index === 0 ? ' fetchpriority="high"' : ''} />`,
+        )
+        .join('')}
+    </div>
     <div class="capsule-hero__content container">
       <span class="capsule-hero__index">Colección · ${esc(collection.year)}</span>
       <h1 class="capsule-hero__title">${esc(collection.name)}</h1>
@@ -271,25 +320,17 @@ export function collectionDetailPage(collection) {
 
   ${
     collection.items?.length
-      ? `<section class="section section--tight">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-head__title">Piezas</h2>
-        <span class="label label--muted">${collection.items.length} referencias</span>
+      ? `<section class="shop" aria-labelledby="piezas-title">
+    <div class="shop__bar">
+      <h2 class="shop__title" id="piezas-title">Piezas <span>${collection.items.length}</span></h2>
+      <div class="view-toggle" role="group" aria-label="Ver fotos de">
+        <span class="view-toggle__label">Ver:</span>
+        <button class="view-toggle__btn" type="button" data-view-toggle="product" aria-pressed="true">Producto</button>
+        <button class="view-toggle__btn" type="button" data-view-toggle="model" aria-pressed="false">Modelo</button>
       </div>
-      <div class="collection-items">
-        ${collection.items
-          .map((item) =>
-            item.piece && getPiece(item.piece)?.product
-              ? `<a class="collection-item" href="/pieza/${item.piece}" data-link>
-                  <img src="${getPiece(item.piece).product.front}" alt="${esc(collection.name)} · ${esc(getPiece(item.piece).name)}" loading="lazy" />
-                </a>`
-              : `<div class="collection-item">
-                  <img src="${item.image}" alt="${esc(collection.name)} · ${esc(item.code)}" loading="lazy" />
-                </div>`,
-          )
-          .join('')}
-      </div>
+    </div>
+    <div class="shop-grid" data-view="product">
+      ${collection.items.map((item) => collectionItemCard(collection, item)).join('')}
     </div>
   </section>`
       : ''
@@ -343,13 +384,34 @@ export function collectionDetailPage(collection) {
   </a>`;
 }
 
-export function piecePage(piece) {
-  // una sola imagen de producto (frente) + dos fotos de campaña; sin espalda
+/** Frase → viñetas: "Primera edición — 2026. Serie corta." → ["Primera edición — 2026", "Serie corta"] */
+const toBullets = (text) =>
+  String(text)
+    .split(/\.\s+/)
+    .map((part) => part.trim().replace(/\.$/, ''))
+    .filter(Boolean);
+
+/**
+ * Fotos de la ficha: el producto (frente) a pantalla completa y después las
+ * de campaña en una cuadrícula de dos columnas. Se toma un número par (máx. 4)
+ * para que la cuadrícula no quede coja. Sin espalda, por decisión de diseño.
+ */
+export function pieceImages(piece) {
   const product = piece.product
     ? [{ src: piece.product.front, alt: `${piece.name} — frente` }]
     : [];
-  const images = [...product, ...photosFor(piece.photos).slice(0, 2)];
-  const related = PIECES.filter((p) => p.slug !== piece.slug).slice(0, 3);
+  const campaign = (piece.gallery ?? photosFor(piece.photos)).slice(0, 4);
+  const even = campaign.length > 1 ? campaign.slice(0, campaign.length - (campaign.length % 2)) : campaign;
+  return [...product, ...even];
+}
+
+export function piecePage(piece) {
+  const images = pieceImages(piece);
+  // las piezas de archivo se relacionan con las de su misma colección
+  const related = (piece.archive ? ARCHIVE_PIECES.filter((p) => p.collection === piece.collection) : PIECES)
+    .filter((p) => p.slug !== piece.slug)
+    .slice(0, 4);
+  const collection = piece.archive ? getCollection(piece.collection) : null;
   const pricing = pricingFor(piece.slug);
   const sizes = sizesFor(piece);
   const soldOut = piece.soldOut ?? [];
@@ -358,31 +420,42 @@ export function piecePage(piece) {
     'Corte oversize, hombro caído y caída larga.';
   const extraDetails = piece.details.filter((detail) => detail.label !== 'Corte');
 
-  const buyAction = `
+  const buyAction = piece.archive
+    ? `
+    <a class="buy-button" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Preguntar por Instagram ↗</a>
+    <p class="buy-note">* Pieza de archivo de ${esc(collection?.name ?? 'una colección pasada')}. No está a la venta.</p>`
+    : `
     <button class="buy-button" type="button" data-add-to-cart="${piece.slug}">Añadir al carrito</button>
-    <a class="piece-buy__enquiry" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">
-      ¿Dudas? Escríbenos por Instagram ↗
-    </a>`;
+    <p class="buy-note">* Edición limitada — sin reposición. Producto no sujeto a descuento.</p>`;
+
+  const figure = (photo, index) => `
+    <figure class="piece-media__item">
+      <button class="piece-media__zoom" type="button" data-zoom="${index}"
+        aria-label="Ampliar imagen ${index + 1} de ${images.length}">
+        ${index === 0 ? img(photo, '', 'eager', 'fetchpriority="high"') : img(photo, '')}
+      </button>
+    </figure>`;
 
   return `
   <div class="piece-page">
     <div class="piece-layout">
-      <div class="piece-media">
-        ${images.map((photo) => `<figure>${img(photo, '', 'lazy')}</figure>`).join('')}
+      <div class="piece-gallery">
+        <div class="piece-media" data-gallery tabindex="0" aria-label="Fotos de ${esc(piece.name)}">
+          ${images.map(figure).join('')}
+        </div>
+        <p class="piece-media__count" aria-hidden="true"><span data-gallery-index>1</span> / ${images.length}</p>
       </div>
 
       <div class="piece-buy">
-        <a class="piece-buy__collection label label--muted" href="/coleccion" data-link>
-          Colección
-        </a>
-
         <div class="piece-buy__head">
           <h1 class="piece-buy__title">${esc(piece.name)}</h1>
-          ${pricing.priceCop ? `<p class="piece-buy__price">${formatCop(pricing.priceCop)}</p>` : ''}
+          ${pricing.priceCop ? `<p class="piece-buy__price">${formatCop(pricing.priceCop)}</p>` : piece.archive ? '<p class="piece-buy__price">Archivo</p>' : ''}
         </div>
         ${piece.concept ? `<p class="piece-buy__concept">${esc(piece.concept)}</p>` : ''}
+        ${collection ? `<p class="piece-buy__concept">${esc(collection.name)} · ${esc(collection.year)}</p>` : ''}
+        ${piece.colorway ? `<p class="piece-buy__colorway">${esc(piece.colorway)}</p>` : ''}
 
-        <div class="sizes" data-sizes>
+        ${piece.archive ? '' : `<div class="sizes" data-sizes>
           <div class="sizes__top">
             <span data-size-label>Talla</span>
             <a class="sizes__guide" href="#talla-y-ajuste">Guía de tallas</a>
@@ -399,59 +472,71 @@ export function piecePage(piece) {
               )
               .join('')}
           </div>
-        </div>
+        </div>`}
 
         <div class="stock-row">
           <span class="stock-row__left">
-            <span class="stock-dot" aria-hidden="true"></span>
-            Disponible bajo pedido
+            <span class="stock-dot${piece.archive ? ' stock-dot--off' : ''}" aria-hidden="true"></span>
+            ${piece.archive ? 'Pieza de archivo · sin stock' : 'Disponible bajo pedido'}
           </span>
-          <span class="stock-row__right">Envío nacional · por coordinar</span>
+          <span class="stock-row__right">${piece.archive ? `Colección ${esc(collection?.year ?? '')}` : 'Envío nacional · por coordinar'}</span>
         </div>
 
         ${buyAction}
-        <p class="buy-note">* Edición limitada — sin reposición. Producto no sujeto a descuento.</p>
         <p class="piece-info__status" data-buy-status role="status" aria-live="polite"></p>
 
-        <div class="piece-concept">
-          <span class="label label--muted">${piece.concept ? 'Concepto' : 'Detalle'}</span>
-          <p class="piece-concept__text">${esc(piece.description)}</p>
-        </div>
+        <p class="piece-concept__text">${esc(piece.description)}</p>
 
-        <div class="fit-block" id="talla-y-ajuste">
-          <div class="fit-block__head"><span>Talla y ajuste</span><span>Oversize</span></div>
-          <ul class="fit-list">
-            <li>${esc(fitText)}</li>
-            <li>Tallas disponibles: ${sizes.join(' · ')}.</li>
-            <li>¿Dudas con la talla? Escríbenos antes de comprar.</li>
-          </ul>
-        </div>
-
-        <dl class="details-list">
+        <div class="piece-sections">
+          <section class="piece-section" id="talla-y-ajuste">
+            <div class="piece-section__head">
+              <h2>Talla y ajuste</h2>
+              <span>Oversize</span>
+            </div>
+            <ul>
+              <li>${esc(fitText.replace(/\.$/, ''))}</li>
+              ${piece.archive ? '' : `<li>Tallas: ${sizes.join(' · ')}</li>`}
+              <li>
+                ¿Dudas con la talla?
+                <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Escríbenos por Instagram ↗</a>
+              </li>
+            </ul>
+          </section>
           ${extraDetails
             .map(
               (detail) => `
-            <div class="details-row">
-              <dt>${esc(detail.label)}</dt>
-              <dd>${esc(detail.value)}</dd>
-            </div>`,
+          <section class="piece-section">
+            <div class="piece-section__head"><h2>${esc(detail.label)}</h2></div>
+            <ul>${toBullets(detail.value)
+              .map((line) => `<li>${esc(line)}</li>`)
+              .join('')}</ul>
+          </section>`,
             )
             .join('')}
-        </dl>
+        </div>
       </div>
     </div>
 
-    <section class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2 class="section-head__title">También en la galería</h2>
-          <a class="section-head__link" href="/coleccion" data-link>Ver todo</a>
-        </div>
-        <div class="piece-grid">
-          ${related.map((item) => pieceCard(item)).join('')}
-        </div>
+    <nav class="piece-crumbs" aria-label="Ruta de navegación">
+      <a href="/" data-link>Inicio</a>
+      <span aria-hidden="true">›</span>
+      ${
+        collection
+          ? `<a href="/colecciones" data-link>Colecciones</a>
+      <span aria-hidden="true">›</span>
+      <a href="/colecciones/${collection.slug}" data-link>${esc(collection.name)}</a>`
+          : '<a href="/coleccion" data-link>Colección</a>'
+      }
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">${esc(piece.name)}</span>
+    </nav>
+
+    ${related.length ? `<section class="piece-related" aria-labelledby="relacionados">
+      <h2 class="piece-related__title" id="relacionados">Relacionados</h2>
+      <div class="piece-grid piece-grid--four piece-related__grid">
+        ${related.map((item) => pieceCard(item)).join('')}
       </div>
-    </section>
+    </section>` : ''}
   </div>`;
 }
 

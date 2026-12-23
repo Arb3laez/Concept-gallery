@@ -11,6 +11,7 @@ import {
   header,
   homePage,
   notFoundPage,
+  pieceImages,
   piecePage,
   thanksPage,
 } from './views.js';
@@ -107,7 +108,8 @@ function updateHeader() {
   const onHero = parsePath() === '/' && window.scrollY < 40;
 
   // solo toca el DOM cuando el estado cambia (evita trabajo por cada pixel)
-  if (el.classList.contains('is-light') === onHero) return;
+  // (un header recién renderizado no tiene ninguna de las dos clases)
+  if (el.classList.contains('is-light') === onHero && el.classList.contains('is-solid') === !onHero) return;
 
   el.classList.toggle('is-light', onHero);
   el.classList.toggle('is-solid', !onHero);
@@ -145,6 +147,9 @@ function render({ scrollToHash } = {}) {
   document.title = route.title;
   updateHeader();
   setupReveal();
+  setupGallery();
+  setupShopView();
+  setupVideos();
   syncCart();
 
   if (scrollToHash) {
@@ -152,6 +157,58 @@ function render({ scrollToHash } = {}) {
   } else {
     window.scrollTo(0, 0);
   }
+}
+
+/** Vista de las prendas de una colección: «product» (sample) o «model». Se recuerda en la sesión. */
+const SHOP_VIEW_KEY = 'cg-shop-view';
+
+function setShopView(view) {
+  const grid = document.querySelector('.shop-grid[data-view]');
+  if (!grid) return;
+  grid.dataset.view = view;
+  document.querySelectorAll('[data-view-toggle]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.viewToggle === view));
+  });
+}
+
+function setupShopView() {
+  let saved = null;
+  try {
+    saved = window.sessionStorage.getItem(SHOP_VIEW_KEY);
+  } catch {
+    /* almacenamiento bloqueado: se queda en «product» */
+  }
+  if (saved === 'model' || saved === 'product') setShopView(saved);
+}
+
+/** Videos de colección: sin movimiento si la persona lo pidió en su sistema. */
+function setupVideos() {
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('main video[autoplay]').forEach((video) => {
+    video.removeAttribute('autoplay');
+    video.pause();
+  });
+}
+
+/** En móvil la galería de la ficha es un carrusel horizontal: el contador sigue a la foto visible. */
+function setupGallery() {
+  const gallery = document.querySelector('[data-gallery]');
+  const counter = document.querySelector('[data-gallery-index]');
+  if (!gallery || !counter) return;
+
+  let frame = 0;
+  gallery.addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const slide = gallery.firstElementChild?.getBoundingClientRect().width || gallery.clientWidth;
+        const index = Math.round(gallery.scrollLeft / Math.max(slide, 1));
+        counter.textContent = String(index + 1);
+      });
+    },
+    { passive: true },
+  );
 }
 
 function scrollToSelector(selector) {
@@ -403,6 +460,114 @@ function openLightbox(startIndex) {
   });
 }
 
+/* ---------------------------------------------------------------- zoom de la ficha */
+
+/**
+ * Visor de la ficha: diálogo claro a pantalla completa con todas las fotos
+ * de la pieza a lo ancho, una debajo de otra, y una columna de miniaturas
+ * que marca la foto visible y salta a cualquiera.
+ */
+function openZoom(startIndex, piece) {
+  const photos = pieceImages(piece);
+  const trigger = document.activeElement;
+  const escAttr = (value) => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'zoom';
+  dialog.setAttribute('aria-label', `Fotos de ${piece.name}`);
+  dialog.innerHTML = `
+    <button class="zoom__close" type="button" data-zoom-close aria-label="Cerrar">
+      <svg viewBox="0 0 14 14" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <path d="M12 2 2 12M2 2l10 10" />
+      </svg>
+    </button>
+    <nav class="zoom__thumbs" aria-label="Miniaturas">
+      ${photos
+        .map(
+          (photo, index) => `
+        <button class="zoom__thumb" type="button" data-zoom-thumb="${index}" aria-label="Ir a la foto ${index + 1} de ${photos.length}">
+          <img src="${escAttr(photo.src)}" alt="" loading="lazy" decoding="async" />
+        </button>`,
+        )
+        .join('')}
+    </nav>
+    <div class="zoom__track">
+      ${photos
+        .map(
+          (photo, index) => `
+        <figure class="zoom__item" data-zoom-item="${index}">
+          <img src="${escAttr(photo.src)}" alt="${escAttr(photo.alt)}" decoding="async" />
+        </figure>`,
+        )
+        .join('')}
+    </div>`;
+
+  document.body.appendChild(dialog);
+  document.documentElement.style.overflow = 'hidden';
+
+  const items = [...dialog.querySelectorAll('[data-zoom-item]')];
+  const thumbs = [...dialog.querySelectorAll('[data-zoom-thumb]')];
+
+  const markActive = (index) => {
+    thumbs.forEach((thumb, i) => {
+      thumb.classList.toggle('is-active', i === index);
+      if (i === index) thumb.setAttribute('aria-current', 'true');
+      else thumb.removeAttribute('aria-current');
+    });
+  };
+
+  // la foto que cruza la línea media de la pantalla es la activa
+  const watcher =
+    'IntersectionObserver' in window
+      ? new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) markActive(Number(entry.target.dataset.zoomItem));
+            });
+          },
+          { root: dialog, rootMargin: '-50% 0px -50% 0px' },
+        )
+      : null;
+  items.forEach((item) => watcher?.observe(item));
+
+  const goTo = (index, behavior = 'smooth') => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    dialog.scrollTo({ top: items[index].offsetTop, behavior: reduce ? 'auto' : behavior });
+    markActive(index);
+  };
+
+  const close = () => {
+    watcher?.disconnect();
+    if (dialog.open) dialog.close();
+    dialog.remove();
+    document.documentElement.style.overflow = '';
+    closeLightbox = null;
+    if (trigger instanceof HTMLElement) trigger.focus();
+  };
+
+  closeLightbox = close;
+
+  dialog.addEventListener('cancel', (event) => {
+    event.preventDefault(); // Esc: cerramos nosotros para limpiar
+    close();
+  });
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target.closest('[data-zoom-close]')) {
+      close();
+      return;
+    }
+    const thumb = event.target.closest('[data-zoom-thumb]');
+    if (thumb) goTo(Number(thumb.dataset.zoomThumb));
+  });
+
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
+
+  dialog.querySelector('[data-zoom-close]')?.focus({ preventScroll: true });
+  requestAnimationFrame(() => goTo(startIndex, 'auto'));
+}
+
 /* ---------------------------------------------------------------- eventos */
 
 function navigate(href, { keepHash = false } = {}) {
@@ -431,6 +596,18 @@ document.addEventListener('click', (event) => {
 
     if (samePage) scrollToSelector(url.hash || '#contenido');
     else navigate(link.getAttribute('href'), { keepHash: true });
+    return;
+  }
+
+  const viewToggle = event.target.closest('[data-view-toggle]');
+  if (viewToggle) {
+    const view = viewToggle.dataset.viewToggle;
+    setShopView(view);
+    try {
+      window.sessionStorage.setItem(SHOP_VIEW_KEY, view);
+    } catch {
+      /* sin almacenamiento: solo cambia en esta página */
+    }
     return;
   }
 
@@ -525,6 +702,13 @@ document.addEventListener('click', (event) => {
   const archiveItem = event.target.closest('.archive-item');
   if (archiveItem) {
     openLightbox(Number(archiveItem.dataset.index));
+    return;
+  }
+
+  const zoom = event.target.closest('[data-zoom]');
+  if (zoom) {
+    const piece = getPiece(parsePath().split('/').pop());
+    if (piece) openZoom(Number(zoom.dataset.zoom), piece);
   }
 });
 
