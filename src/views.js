@@ -1,4 +1,5 @@
 import { pricingFor, formatCop } from './data/pricing.js';
+import { DEPARTMENTS, PAYMENT_OPTIONS, SHIPPING_OPTIONS } from './data/checkout.js';
 import {
   BRAND,
   COLLECTION,
@@ -590,7 +591,7 @@ export function thanksPage() {
     <p class="label label--muted">Pago</p>
     <h1 class="page-head__title">Gracias.</h1>
     <div class="page-head__row">
-      <p>Tu pedido entró a la fila. Te escribimos por Instagram para confirmar talla, dirección y envío.</p>
+      <p>Tu pedido entró a la fila. Te escribimos por WhatsApp o correo para confirmar el envío.</p>
       <span class="label label--muted">Not For Resale</span>
     </div>
   </div>
@@ -622,6 +623,161 @@ export function notFoundPage() {
 }
 
 /* ---------------------------------------------------------------- carrito */
+
+/* ---------------------------------------------------------------- checkout */
+
+/** Cabecera reducida del checkout (como Cole Buxton): logo al centro y bolsa. */
+export function checkoutHeader() {
+  return `
+  <header class="co-header">
+    <div class="co-header__inner">
+      <a class="co-header__logo" href="/" data-link aria-label="Concept Gallery, ir al inicio">
+        <img src="/catalog/brand-1.png" alt="Concept Gallery" width="1176" height="362" />
+      </a>
+      <a class="co-header__bag" href="/coleccion" data-link aria-label="Volver a la tienda">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M5.5 8h13l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H8.1a1.5 1.5 0 0 1-1.5-1.3L5.5 8Z" />
+          <path d="M9 8V6.4a3 3 0 0 1 6 0V8" />
+        </svg>
+      </a>
+    </div>
+  </header>`;
+}
+
+const field = ({ name, label, type = 'text', autocomplete, required = true, inputmode, hint, half, optionalTag = true }) => `
+  <div class="co-field${half ? ' co-field--half' : ''}" data-field="${name}">
+    <input class="co-input" id="co-${name}" name="${name}" type="${type}" placeholder=" "
+      ${autocomplete ? `autocomplete="${autocomplete}"` : ''} ${inputmode ? `inputmode="${inputmode}"` : ''}
+      ${required ? 'required aria-required="true"' : ''} aria-describedby="co-${name}-error" />
+    <label class="co-label" for="co-${name}">${esc(label)}${required || !optionalTag ? '' : ' (opcional)'}</label>
+    ${hint ? `<p class="co-hint">${esc(hint)}</p>` : ''}
+    <p class="co-error" id="co-${name}-error" data-error-for="${name}"></p>
+  </div>`;
+
+/**
+ * Página de pago. El resumen se pinta en el navegador (el carrito vive en
+ * localStorage); aquí va el esqueleto.
+ */
+export function checkoutPage() {
+  const shipping = SHIPPING_OPTIONS.map(
+    (option, index) => `
+      <label class="co-option">
+        <input type="radio" name="shipping" value="${option.id}" ${index === 0 ? 'checked' : ''} />
+        <span class="co-option__text">
+          <span class="co-option__title">${esc(option.label)}</span>
+          <span class="co-option__note">${esc(option.note)}</span>
+        </span>
+        <span class="co-option__price">${option.priceCop === null ? 'Por coordinar' : option.priceCop === 0 ? 'Gratis' : formatCop(option.priceCop)}</span>
+      </label>`,
+  ).join('');
+
+  const payment = PAYMENT_OPTIONS.map(
+    (option, index) => `
+      <label class="co-option">
+        <input type="radio" name="payment" value="${option.id}" ${index === 0 ? 'checked' : ''} />
+        <span class="co-option__text">
+          <span class="co-option__title">${esc(option.label)}</span>
+          <span class="co-option__note">${esc(option.note)}</span>
+        </span>
+      </label>`,
+  ).join('');
+
+  return `
+  <div class="co" data-checkout>
+    <details class="co-mobile-summary">
+      <summary>
+        <span class="co-mobile-summary__label">Resumen del pedido
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg>
+        </span>
+        <span class="co-mobile-summary__total" data-co-total>—</span>
+      </summary>
+      <div class="co-summary__inner" data-co-summary-mobile></div>
+    </details>
+
+    <div class="co-main">
+      <form class="co-form" data-checkout-form novalidate>
+        <h1 class="visually-hidden">Finalizar compra</h1>
+
+        <section class="co-section" aria-labelledby="co-contacto">
+          <div class="co-section__head">
+            <h2 id="co-contacto">Contacto</h2>
+            <a class="co-link" href="/coleccion" data-link>Seguir comprando</a>
+          </div>
+          ${field({ name: 'email', label: 'Correo electrónico', type: 'email', autocomplete: 'email', inputmode: 'email', hint: 'Para la confirmación del pedido.' })}
+          <label class="co-check">
+            <input type="checkbox" name="newsletter" />
+            <span>Avísame de nuevos lanzamientos</span>
+          </label>
+        </section>
+
+        <section class="co-section" aria-labelledby="co-entrega">
+          <h2 id="co-entrega">Entrega</h2>
+          <div class="co-field co-field--static">
+            <span class="co-label co-label--static">País</span>
+            <span class="co-static">Colombia</span>
+          </div>
+          <div class="co-row">
+            ${field({ name: 'firstName', label: 'Nombre', autocomplete: 'given-name', half: true })}
+            ${field({ name: 'lastName', label: 'Apellidos', autocomplete: 'family-name', half: true })}
+          </div>
+          ${field({ name: 'document', label: 'Cédula', inputmode: 'numeric', required: false, hint: 'La pide la transportadora para entregar.' })}
+          <div class="co-address" data-co-address>
+            ${field({ name: 'address', label: 'Dirección', autocomplete: 'address-line1' })}
+            ${field({ name: 'address2', label: 'Apartamento, casa, barrio', autocomplete: 'address-line2', required: false })}
+            <div class="co-row co-row--three">
+              ${field({ name: 'city', label: 'Ciudad', autocomplete: 'address-level2' })}
+              <div class="co-field co-field--select" data-field="department">
+                <select class="co-input" id="co-department" name="department" autocomplete="address-level1" required aria-required="true" aria-describedby="co-department-error">
+                  <option value="" selected disabled>Elige</option>
+                  ${DEPARTMENTS.map((dep) => `<option value="${esc(dep)}">${esc(dep)}</option>`).join('')}
+                </select>
+                <label class="co-label co-label--static" for="co-department">Departamento</label>
+                <p class="co-error" id="co-department-error" data-error-for="department"></p>
+              </div>
+              ${field({ name: 'postalCode', label: 'Código postal', autocomplete: 'postal-code', inputmode: 'numeric', required: false, optionalTag: false })}
+            </div>
+          </div>
+          ${field({ name: 'phone', label: 'Celular (WhatsApp)', type: 'tel', autocomplete: 'tel', inputmode: 'tel', hint: 'Por si necesitamos contactarte sobre el pedido.' })}
+        </section>
+
+        <section class="co-section" aria-labelledby="co-envio">
+          <h2 id="co-envio">Método de envío</h2>
+          <div class="co-options" role="radiogroup" aria-labelledby="co-envio">${shipping}</div>
+          <p class="co-error" data-error-for="shipping"></p>
+        </section>
+
+        <section class="co-section" aria-labelledby="co-pago">
+          <h2 id="co-pago">Pago</h2>
+          <p class="co-sub">Todas las transacciones son seguras y se procesan en Bold.</p>
+          <div class="co-options co-options--pay" role="radiogroup" aria-labelledby="co-pago">${payment}</div>
+          <p class="co-error" data-error-for="payment"></p>
+          <div class="co-bold-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
+            <span>Al pagar te llevamos a la pasarela segura de Bold para completar el pago. No guardamos datos de tarjetas.</span>
+          </div>
+        </section>
+
+        <label class="co-field co-field--area" data-field="notes">
+          <textarea class="co-input" name="notes" rows="3" maxlength="240" placeholder=" "></textarea>
+          <span class="co-label">Notas del pedido (opcional)</span>
+        </label>
+
+        <button class="co-pay" type="submit" data-co-pay>Pagar ahora</button>
+        <p class="co-status" data-co-status role="status" aria-live="polite"></p>
+        <p class="co-legal">Usamos tus datos solo para gestionar y entregar tu pedido. Edición limitada — sin reposición ni descuentos.</p>
+      </form>
+
+      <footer class="co-foot">
+        <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Ayuda por Instagram ↗</a>
+        <span>${BRAND.since} · ${BRAND.city}</span>
+      </footer>
+    </div>
+
+    <aside class="co-summary" aria-label="Resumen del pedido">
+      <div class="co-summary__inner" data-co-summary></div>
+    </aside>
+  </div>`;
+}
 
 export function cartDrawer() {
   return `

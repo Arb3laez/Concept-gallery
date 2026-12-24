@@ -83,6 +83,18 @@ const cases = [
   { path: '/pieza/basica-negra', title: 'Pieza Básica Negra', check: (d) =>
       d.querySelectorAll('.piece-related .piece-card').length === 4 &&
       d.querySelector('.piece-related a[href="/pieza/basica-negra"]') === null },
+  { path: '/checkout', title: 'Checkout', check: (d) =>
+      d.querySelector('[data-checkout-form]') !== null &&
+      d.querySelector('.co-header') !== null &&
+      d.querySelector('.site-footer') === null &&
+      d.querySelectorAll('input[name="shipping"]').length === 2 &&
+      d.querySelectorAll('input[name="payment"]').length === 4 &&
+      d.querySelectorAll('#co-department option').length === 34 &&
+      // carrito vacío: resumen vacío y el pago bloqueado
+      d.querySelector('[data-co-summary] .co-empty') !== null &&
+      d.querySelector('[data-co-pay]')?.disabled === true &&
+      // ningún campo de tarjeta: el pago se completa en Bold
+      d.querySelector('input[autocomplete^="cc-"]') === null },
   { path: '/capsula/amor', title: 'Cápsula obsoleta', check: (d) => d.querySelector('.notfound') !== null },
   { path: '/no-existe', title: '404', check: (d) => d.querySelector('.notfound') !== null },
 ];

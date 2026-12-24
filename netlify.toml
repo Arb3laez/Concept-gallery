@@ -19,4 +19,5 @@
 [[headers]]
   for = "/src/*"
   [headers.values]
-    cache-control = "public, max-age=3600"
+    # sin caché larga: tras publicar, el navegador toma el código nuevo
+    cache-control = "public, max-age=0, must-revalidate"

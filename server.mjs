@@ -3,9 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getPiece, photoByRef, sizesFor } from './src/data/catalog.js';
-import { pricingFor } from './src/data/pricing.js';
-import { buildCartOrder, buildReference, createBoldLink } from './server/bold.js';
+import { createLinkHandler } from './server/link-handler.js';
 
 const base = path.dirname(fileURLToPath(import.meta.url));
 
@@ -147,29 +145,16 @@ const recordOrder = (record) => {
 
 /* ---------------------------------------------------------------- bold */
 
-const RATE_WINDOW_MS = 60_000;
-const RATE_MAX = 8;
-const rateHits = new Map();
-
-const allow = (ip) => {
-  const now = Date.now();
-  const entry = rateHits.get(ip);
-  if (!entry || now > entry.resetAt) {
-    rateHits.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return true;
-  }
-  entry.count += 1;
-  return entry.count <= RATE_MAX;
-};
+const handleLink = createLinkHandler({
+  apiKey: BOLD_API_KEY,
+  apiBase: BOLD_API_BASE,
+  baseUrl: BASE_URL,
+  recordOrder,
+  isDev,
+  rateMax: Number(process.env.BOLD_RATE_MAX ?? 8), // las pruebas lo suben
+});
 
 async function handleBoldLink(req, res) {
-  const ip = req.socket.remoteAddress ?? 'desconocida';
-
-  if (!allow(ip)) {
-    sendJson(res, 429, { error: 'rate_limited', message: 'Demasiadas solicitudes. Espera un minuto.' });
-    return;
-  }
-
   let body;
   try {
     body = await readJson(req);
@@ -177,110 +162,8 @@ async function handleBoldLink(req, res) {
     sendJson(res, 400, { error: 'bad_request', message: error.message });
     return;
   }
-
-  const rawItems = Array.isArray(body.items)
-    ? body.items
-    : body.slug
-      ? [{ slug: body.slug, size: body.size, qty: body.qty }]
-      : [];
-
-  if (!rawItems.length) {
-    sendJson(res, 400, { error: 'empty_cart', message: 'El carrito está vacío.' });
-    return;
-  }
-
-  if (rawItems.length > 8) {
-    sendJson(res, 400, { error: 'too_many_items', message: 'Máximo 8 piezas distintas por pedido.' });
-    return;
-  }
-
-  const lines = [];
-
-  for (const raw of rawItems) {
-    const slug = typeof raw.slug === 'string' ? raw.slug.trim() : '';
-    const piece = getPiece(slug);
-
-    if (!piece) {
-      sendJson(res, 404, { error: 'piece_not_found', message: 'Esa pieza no existe.', slug });
-      return;
-    }
-
-    const sizes = sizesFor(piece);
-    const size = typeof raw.size === 'string' ? raw.size.trim().toUpperCase() : '';
-
-    if (sizes.length) {
-      if (!size) {
-        sendJson(res, 400, { error: 'size_required', message: 'Elige una talla.', slug, sizes });
-        return;
-      }
-      if (!sizes.includes(size)) {
-        sendJson(res, 400, {
-          error: 'size_invalid',
-          message: 'Esa talla no está disponible para esta pieza.',
-          slug,
-          sizes,
-        });
-        return;
-      }
-    }
-
-    const pricing = pricingFor(slug);
-    if (!pricing.priceCop) {
-      sendJson(res, 409, {
-        error: 'price_missing',
-        message: 'Esta pieza todavía no tiene precio configurado en src/data/pricing.js.',
-        slug,
-      });
-      return;
-    }
-
-    const qty = Math.min(Math.max(Number.parseInt(raw.qty ?? 1, 10) || 1, 1), 5);
-    lines.push({ slug, name: piece.name, size, qty, priceCop: pricing.priceCop });
-  }
-
-  if (!BOLD_API_KEY) {
-    sendJson(res, 503, {
-      error: 'bold_not_configured',
-      message: 'Falta BOLD_API_KEY en el archivo .env (llave de identidad de Bold).',
-    });
-    return;
-  }
-
-  const total = lines.reduce((sum, line) => sum + line.priceCop * line.qty, 0);
-  const reference = buildReference();
-  const description = lines.map((line) => `${line.name} ${line.size} x${line.qty}`).join(' · ');
-  const firstPiece = getPiece(lines[0].slug);
-
-  const order = buildCartOrder({
-    description,
-    total,
-    reference,
-    baseUrl: BASE_URL,
-    imagePath: photoByRef[firstPiece.photos[0]]?.src,
-  });
-
-  try {
-    const result = await createBoldLink({ order, apiKey: BOLD_API_KEY, apiBase: BOLD_API_BASE });
-    console.log(
-      `[bold] link creado ${result.reference} · ${lines.length} línea(s) · ${result.total} COP · ${result.url}`,
-    );
-
-    recordOrder({
-      reference: result.reference,
-      items: lines.map(({ slug, size, qty, priceCop }) => ({ slug, size, qty, priceCop })),
-      total: result.total,
-      createdAt: new Date().toISOString(),
-    });
-
-    sendJson(res, 200, { url: result.url, reference: result.reference, total: result.total, lines: lines.length });
-  } catch (error) {
-    console.error(`[bold] error ${error.code ?? ''} ${error.message}`, error.body ?? '');
-    sendJson(res, 502, {
-      error: error.code ?? 'bold_failed',
-      message: 'Bold no respondió como esperábamos. Intenta de nuevo en un momento.',
-      detail: isDev ? error.body ?? error.message : undefined,
-    });
-  }
+  const { status, payload } = await handleLink(body, req.socket.remoteAddress ?? 'desconocida');
+  sendJson(res, status, payload);
 }
 
 /* ---------------------------------------------------------------- servidor */

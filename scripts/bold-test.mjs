@@ -106,6 +106,7 @@ process.env.PORT = '5182';
 process.env.BOLD_API_KEY = 'llave-test';
 process.env.BOLD_API_BASE = 'http://127.0.0.1:5399';
 process.env.BASE_URL = 'https://conceptgallery.co';
+process.env.BOLD_RATE_MAX = '100';
 
 // los pedidos de prueba van a una carpeta temporal, nunca a data/orders.jsonl
 const ordersDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-orders-'));
@@ -159,6 +160,54 @@ check('total del carrito', multiBody.total === 99000 + 129000 * 2, String(multiB
 check('descripción con líneas', String(captured.body.description).includes('Amor M x1'), captured.body.description);
 check('dos líneas en la respuesta', multiBody.lines === 2, String(multiBody.lines));
 
+// checkout con datos del cliente
+const customer = {
+  email: 'cliente@example.com',
+  firstName: 'Ana',
+  lastName: 'Prueba',
+  phone: '300 123 4567',
+  address: 'Calle 1 # 2-3',
+  city: 'Montería',
+  department: 'Córdoba',
+};
+const checkoutOk = await post({
+  items: [{ slug: 'amor', size: 'S', qty: 1 }],
+  shipping: 'nacional',
+  payment: 'PSE',
+  customer,
+});
+const checkoutOkBody = await checkoutOk.json();
+check('checkout válido → 200', checkoutOk.status === 200, String(checkoutOk.status));
+check('checkout: solo el método elegido en Bold', JSON.stringify(captured.body.payment_methods) === '["PSE"]', JSON.stringify(captured.body.payment_methods));
+check('checkout: envío en la descripción', String(captured.body.description).includes('Envío nacional'), captured.body.description);
+check('checkout: envío por coordinar no suma', checkoutOkBody.total === 99000, String(checkoutOkBody.total));
+
+const checkoutBad = await post({
+  items: [{ slug: 'amor', size: 'S', qty: 1 }],
+  shipping: 'nacional',
+  payment: 'PSE',
+  customer: { ...customer, email: 'sin-arroba', address: '' },
+});
+const checkoutBadBody = await checkoutBad.json();
+check('checkout inválido → 422', checkoutBad.status === 422, String(checkoutBad.status));
+check('checkout: errores por campo', Boolean(checkoutBadBody.errors?.email && checkoutBadBody.errors?.address));
+
+const pickup = await post({
+  items: [{ slug: 'amor', size: 'S', qty: 1 }],
+  shipping: 'recoger',
+  payment: 'NEQUI',
+  customer: { email: customer.email, firstName: 'Ana', lastName: 'Prueba', phone: '3001234567' },
+});
+check('recoger sin dirección → 200', pickup.status === 200, String(pickup.status));
+
+const badPayment = await post({
+  items: [{ slug: 'amor', size: 'S', qty: 1 }],
+  shipping: 'nacional',
+  payment: 'BITCOIN',
+  customer,
+});
+check('método de pago desconocido → 422', badPayment.status === 422, String(badPayment.status));
+
 const emptyCart = await post({ items: [] });
 check('carrito vacío → 400', emptyCart.status === 400, String(emptyCart.status));
 
@@ -171,12 +220,52 @@ check('GET → 405', badMethod.status === 405, String(badMethod.status));
 const recorded = fs.existsSync(ordersFile)
   ? fs.readFileSync(ordersFile, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
   : [];
-check('pedidos registrados en ORDERS_FILE', recorded.length === 2, String(recorded.length));
+check('pedidos registrados en ORDERS_FILE', recorded.length === 4, String(recorded.length));
+const plain = recorded.filter((r) => !r.customer);
+const withCustomer = recorded.filter((r) => r.customer);
 check(
-  'pedido guarda solo referencia, ítems, total y fecha',
-  recorded.every((r) => Object.keys(r).sort().join() === 'createdAt,items,reference,total'),
+  'pedido sin checkout guarda solo referencia, ítems, total y fecha',
+  plain.length === 2 && plain.every((r) => Object.keys(r).sort().join() === 'createdAt,items,reference,total'),
+);
+check(
+  'pedido del checkout guarda entrega y pago',
+  withCustomer.length === 2 &&
+    withCustomer[0].customer.phone === '3001234567' &&
+    withCustomer[0].shipping.method === 'nacional' &&
+    withCustomer[1].customer.address === '',
 );
 fs.rmSync(ordersDir, { recursive: true, force: true });
+
+/* ---------------------------------------------------------------- función de Vercel */
+
+const { default: vercelHandler } = await import('../api/bold/link.js');
+const fakeRes = () => {
+  const res = { statusCode: 0, body: null, headers: {} };
+  res.setHeader = (key, value) => {
+    res.headers[key] = value;
+  };
+  res.status = (code) => {
+    res.statusCode = code;
+    return res;
+  };
+  res.json = (payload) => {
+    res.body = payload;
+    return res;
+  };
+  return res;
+};
+const vercelOk = fakeRes();
+await vercelHandler(
+  { method: 'POST', headers: { 'x-forwarded-for': '10.0.0.1' }, body: { items: [{ slug: 'amor', size: 'M', qty: 1 }], shipping: 'recoger', payment: 'NEQUI', customer: { email: 'a@example.com', firstName: 'Ana', lastName: 'Prueba', phone: '3001234567' } } },
+  vercelOk,
+);
+check('Vercel: POST → 200 con url', vercelOk.statusCode === 200 && vercelOk.body?.url?.includes('checkout.bold.co'), String(vercelOk.statusCode));
+const vercelGet = fakeRes();
+await vercelHandler({ method: 'GET', headers: {} }, vercelGet);
+check('Vercel: GET → 405', vercelGet.statusCode === 405);
+const vercelBad = fakeRes();
+await vercelHandler({ method: 'POST', headers: {}, body: '{no-json' }, vercelBad);
+check('Vercel: JSON inválido → 400', vercelBad.statusCode === 400);
 
 mock.close();
 console.log(failures === 0 ? '\nBold OK: unidad + e2e' : `\n${failures} fallos en Bold`);

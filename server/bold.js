@@ -40,7 +40,9 @@ export function buildOrder({ piece, priceCop, qty = 1, reference, baseUrl, descr
   return order;
 }
 
-export function buildCartOrder({ description, total, reference, baseUrl, imagePath }) {
+export function buildCartOrder({ description, total, reference, baseUrl, imagePath, paymentMethods }) {
+  // el método elegido en el checkout; si no es uno de Bold, se ofrecen todos
+  const methods = (paymentMethods ?? []).filter((method) => BOLD_PAYMENT_METHODS.includes(method));
   const order = {
     amount_type: 'CLOSE',
     amount: {
@@ -49,7 +51,7 @@ export function buildCartOrder({ description, total, reference, baseUrl, imagePa
     },
     reference,
     description: String(description).slice(0, 100),
-    payment_methods: BOLD_PAYMENT_METHODS,
+    payment_methods: methods.length ? methods : BOLD_PAYMENT_METHODS,
   };
 
   if (baseUrl?.startsWith('https://')) {

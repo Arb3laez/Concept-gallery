@@ -54,13 +54,23 @@ Con `priceCop` definido, la ficha muestra el precio y el botón hace `POST /api/
 ### 4. Flujo
 
 ```
-Ficha  →  POST /api/bold/link {slug}
-       →  servidor: precio + referencia + llave
-       →  POST https://integrations.api.bold.co/online/link/v1
-       →  Bold devuelve la URL de pago
-       →  redirect del navegador al checkout
-       →  al terminar, Bold redirige a /gracias
+Carrito  →  Finalizar compra  →  /checkout (contacto, entrega, envío, método de pago)
+         →  POST /api/bold/link {items, customer, shipping, payment}
+         →  servidor: vuelve a validar los datos (src/data/checkout.js),
+            recalcula precios + envío, genera la referencia
+         →  POST https://integrations.api.bold.co/online/link/v1
+            (payment_methods = solo el método elegido)
+         →  Bold devuelve la URL de pago → el navegador va a Bold
+         →  al terminar, Bold redirige a /gracias
 ```
+
+- Los datos de la tarjeta **nunca** pasan por el sitio: se escriben en Bold.
+- El pedido (referencia, ítems, total, envío, pago y datos de entrega) se guarda
+  en `data/orders.jsonl`, que está fuera de git. Trátalo como información
+  personal de clientes: no lo compartas ni lo subas a ningún lado.
+- Costo del envío: `SHIPPING_OPTIONS` en `src/data/checkout.js`. Con
+  `priceCop: null` se muestra «Por coordinar» y no se suma; con un valor en
+  pesos, se cobra en Bold junto con las piezas.
 
 ### 5. Probar sin plata real
 

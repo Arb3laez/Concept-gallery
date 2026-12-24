@@ -1,12 +1,15 @@
 import { getCollection, getPiece, photoByRef } from './data/catalog.js';
 import { pricingFor, formatCop } from './data/pricing.js';
 import * as cart from './cart.js';
+import { SHIPPING_OPTIONS, shippingFor, validateCheckout } from './data/checkout.js';
 import {
   archivePage,
   catalogPage,
   collectionDetailPage,
   collectionsPage,
   cartDrawer,
+  checkoutHeader,
+  checkoutPage,
   footer,
   header,
   homePage,
@@ -50,6 +53,10 @@ const resolve = (path) => {
 
   if (path === '/archivo') {
     return { key: 'archivo', html: archivePage(), title: 'Archivo — Concept Gallery' };
+  }
+
+  if (path === '/checkout') {
+    return { key: 'checkout', html: checkoutPage(), title: 'Finalizar compra — Concept Gallery', chrome: 'checkout' };
   }
 
   if (path === '/gracias') {
@@ -135,13 +142,22 @@ function render({ scrollToHash } = {}) {
   closeLightbox?.();
   closeCart();
 
-  if (route.key === 'gracias') cart.clear();
+  if (route.key === 'gracias') {
+    cart.clear();
+    try {
+      window.sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+    } catch {
+      /* sin almacenamiento */
+    }
+  }
 
+  const isCheckout = route.chrome === 'checkout';
+  document.body.classList.toggle('is-checkout', isCheckout);
   app.innerHTML = `
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
-    ${header(path)}
+    ${isCheckout ? checkoutHeader() : header(path)}
     <main id="contenido">${route.html}</main>
-    ${footer()}
+    ${isCheckout ? '' : footer()}
     ${cartDrawer()}`;
 
   document.title = route.title;
@@ -151,6 +167,7 @@ function render({ scrollToHash } = {}) {
   setupShopView();
   setupVideos();
   syncCart();
+  if (isCheckout) setupCheckout();
 
   if (scrollToHash) {
     window.requestAnimationFrame(() => scrollToSelector(scrollToHash));
@@ -346,51 +363,236 @@ function addToCart(slug) {
   openCart();
 }
 
-async function checkoutCart() {
+/* ---------------------------------------------------------------- checkout */
+
+const CHECKOUT_DRAFT_KEY = 'cg-checkout-draft';
+
+function goToCheckout() {
   const items = cart.getItems();
   const note = document.querySelector('[data-cart-note]');
-  const button = document.querySelector('[data-cart-checkout]');
-
   if (!items.length) return;
 
-  const totals = cart.totals(pricingFor);
-  if (!totals.allPriced) {
+  if (!cart.totals(pricingFor).allPriced) {
     if (note) note.textContent = 'Hay piezas sin precio publicado. Escríbenos por Instagram para cerrar el pedido.';
     return;
   }
+  navigate('/checkout');
+}
 
-  if (button) {
-    button.disabled = true;
-    button.textContent = 'Abriendo pago…';
+function summaryRow(item) {
+  const piece = getPiece(item.slug);
+  if (!piece) return '';
+  const price = pricingFor(item.slug).priceCop;
+  const cover = piece.product?.front ?? photoByRef[piece.photos[0]]?.src;
+
+  return `
+  <li class="co-item">
+    <span class="co-item__media">
+      <img src="${cover}" alt="" loading="lazy" />
+      <span class="co-item__qty" aria-label="${item.qty} unidad${item.qty === 1 ? '' : 'es'}">${item.qty}</span>
+    </span>
+    <span class="co-item__info">
+      <span class="co-item__name">${piece.name}</span>
+      <span class="co-item__meta">Talla ${item.size}</span>
+    </span>
+    <span class="co-item__price">${price ? formatCop(price * item.qty) : '—'}</span>
+  </li>`;
+}
+
+function selectedShipping() {
+  const value = document.querySelector('[data-checkout-form] input[name="shipping"]:checked')?.value;
+  return shippingFor(value) ?? SHIPPING_OPTIONS[0];
+}
+
+/** Pinta el resumen (escritorio y móvil) con el carrito y el envío elegido. */
+function syncCheckout() {
+  const summaries = document.querySelectorAll('[data-co-summary], [data-co-summary-mobile]');
+  if (!summaries.length) return;
+
+  const items = cart.getItems();
+  const totals = cart.totals(pricingFor);
+  const shipping = selectedShipping();
+  const shippingCost = shipping.priceCop ?? 0;
+  const total = totals.amount + shippingCost;
+  const count = cart.count();
+
+  const html = items.length
+    ? `
+      <ul class="co-items">${items.map(summaryRow).join('')}</ul>
+      <dl class="co-totals">
+        <div><dt>Subtotal · ${count} ${count === 1 ? 'pieza' : 'piezas'}</dt><dd>${formatCop(totals.amount)}</dd></div>
+        <div><dt>Envío</dt><dd>${shipping.priceCop === null ? 'Por coordinar' : shipping.priceCop === 0 ? 'Gratis' : formatCop(shipping.priceCop)}</dd></div>
+        <div class="co-totals__total"><dt>Total</dt><dd><small>COP</small> ${formatCop(total)}</dd></div>
+      </dl>`
+    : `
+      <div class="co-empty">
+        <p>Tu carrito está vacío.</p>
+        <a class="co-link" href="/coleccion" data-link>Ver la colección</a>
+      </div>`;
+
+  summaries.forEach((node) => {
+    node.innerHTML = html;
+  });
+  document.querySelectorAll('[data-co-total]').forEach((node) => {
+    node.textContent = items.length ? formatCop(total) : '—';
+  });
+
+  const pay = document.querySelector('[data-co-pay]');
+  if (pay && !pay.dataset.busy) {
+    pay.disabled = !items.length || !totals.allPriced;
+    pay.textContent = items.length ? `Pagar ahora · ${formatCop(total)}` : 'Pagar ahora';
   }
-  if (note) note.textContent = '';
+
+  const address = document.querySelector('[data-co-address]');
+  if (address) {
+    address.hidden = !shipping.needsAddress;
+    address.querySelectorAll('input, select').forEach((input) => {
+      input.disabled = !shipping.needsAddress;
+    });
+  }
+}
+
+const readCheckoutForm = (form) => {
+  const data = new FormData(form);
+  const value = (name) => String(data.get(name) ?? '');
+  return {
+    shipping: value('shipping'),
+    payment: value('payment'),
+    customer: {
+      email: value('email'),
+      firstName: value('firstName'),
+      lastName: value('lastName'),
+      document: value('document'),
+      phone: value('phone'),
+      address: value('address'),
+      address2: value('address2'),
+      city: value('city'),
+      department: value('department'),
+      postalCode: value('postalCode'),
+      notes: value('notes'),
+      newsletter: data.get('newsletter') === 'on',
+    },
+  };
+};
+
+function showCheckoutErrors(form, errors) {
+  form.querySelectorAll('[data-error-for]').forEach((node) => {
+    node.textContent = errors[node.dataset.errorFor] ?? '';
+  });
+  form.querySelectorAll('[data-field]').forEach((wrap) => {
+    const invalid = Boolean(errors[wrap.dataset.field]);
+    wrap.classList.toggle('is-invalid', invalid);
+    wrap.querySelector('input, select')?.setAttribute('aria-invalid', String(invalid));
+  });
+  const first = Object.keys(errors)[0];
+  const target = first && form.querySelector(`[name="${first}"]`);
+  if (target) {
+    target.focus({ preventScroll: true });
+    target.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  }
+}
+
+/** Borrador del formulario en la sesión (no en localStorage: son datos personales). */
+function saveDraft(form) {
+  try {
+    const { customer, shipping, payment } = readCheckoutForm(form);
+    window.sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify({ customer, shipping, payment }));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
+
+function restoreDraft(form) {
+  try {
+    const draft = JSON.parse(window.sessionStorage.getItem(CHECKOUT_DRAFT_KEY) ?? 'null');
+    if (!draft) return;
+    for (const [name, value] of Object.entries(draft.customer ?? {})) {
+      const input = form.elements.namedItem(name);
+      if (!input || typeof input.value === 'undefined') continue;
+      if (input.type === 'checkbox') input.checked = value === true;
+      else input.value = value;
+    }
+    for (const group of ['shipping', 'payment']) {
+      const radio = form.querySelector(`input[name="${group}"][value="${draft[group]}"]`);
+      if (radio) radio.checked = true;
+    }
+  } catch {
+    /* borrador dañado: se ignora */
+  }
+}
+
+function setupCheckout() {
+  const form = document.querySelector('[data-checkout-form]');
+  if (!form) return;
+
+  restoreDraft(form);
+  syncCheckout();
+
+  form.addEventListener('change', (event) => {
+    if (event.target.name === 'shipping') syncCheckout();
+    saveDraft(form);
+  });
+  form.addEventListener('input', (event) => {
+    const wrap = event.target.closest('[data-field]');
+    if (wrap?.classList.contains('is-invalid')) {
+      wrap.classList.remove('is-invalid');
+      const error = form.querySelector(`[data-error-for="${wrap.dataset.field}"]`);
+      if (error) error.textContent = '';
+    }
+    saveDraft(form);
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitCheckout(form);
+  });
+}
+
+async function submitCheckout(form) {
+  const items = cart.getItems();
+  const status = form.querySelector('[data-co-status]');
+  const pay = form.querySelector('[data-co-pay]');
+  if (!items.length) return;
+
+  const payload = readCheckoutForm(form);
+  const check = validateCheckout(payload);
+  showCheckoutErrors(form, check.errors);
+  if (!check.ok) {
+    if (status) status.textContent = 'Revisa los campos marcados.';
+    return;
+  }
+
+  pay.dataset.busy = '1';
+  pay.disabled = true;
+  pay.textContent = 'Abriendo Bold…';
+  if (status) status.textContent = '';
 
   try {
     const response = await fetch('/api/bold/link', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ items: items.map(({ slug, size, qty }) => ({ slug, size, qty })) }),
+      body: JSON.stringify({ ...payload, items: items.map(({ slug, size, qty }) => ({ slug, size, qty })) }),
     });
-
     const data = await response.json().catch(() => ({}));
 
+    if (response.status === 422 && data.errors) {
+      showCheckoutErrors(form, data.errors);
+      throw new Error('Revisa los campos marcados.');
+    }
     if (!response.ok || !data.url) {
-      const message =
-        data.error === 'price_missing'
-          ? 'Hay una pieza sin precio.'
-          : data.error === 'bold_not_configured'
-            ? 'El pago aún no está configurado. Escríbenos por Instagram.'
-            : 'No pudimos abrir el pago. Intenta de nuevo.';
-      throw new Error(message);
+      throw new Error(
+        data.error === 'bold_not_configured'
+          ? 'El pago aún no está configurado. Escríbenos por Instagram.'
+          : data.error === 'price_missing'
+            ? 'Hay una pieza sin precio.'
+            : data.message ?? 'No pudimos abrir el pago. Intenta de nuevo.',
+      );
     }
 
     window.location.href = data.url;
   } catch (error) {
-    if (button) {
-      button.disabled = false;
-      button.textContent = 'Finalizar compra';
-    }
-    if (note) note.textContent = error.message;
+    delete pay.dataset.busy;
+    syncCheckout();
+    if (status) status.textContent = error.message;
   }
 }
 
@@ -682,7 +884,7 @@ document.addEventListener('click', (event) => {
   }
 
   if (event.target.closest('[data-cart-checkout]')) {
-    checkoutCart();
+    goToCheckout();
     return;
   }
 
@@ -724,7 +926,10 @@ window.addEventListener('popstate', () => render());
 
 /* ---------------------------------------------------------------- arranque */
 
-cart.subscribe(syncCart);
+cart.subscribe(() => {
+  syncCart();
+  syncCheckout();
+});
 render();
 
 // Enlaces internos con hash desde otra página.
