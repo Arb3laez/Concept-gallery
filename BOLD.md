@@ -28,7 +28,7 @@ Requiere llaves y precios en el código, y **un servidor** (el de `server.mjs` o
 En bold.co → **Integraciones → Llaves de integración → Botón de pagos → Activar llaves**. Verás dos pares (producción y pruebas):
 
 - **Llave de identidad** (`BOLD_API_KEY`): identifica el comercio. Va solo en el servidor.
-- **Llave secreta**: no la usamos en esta integración (hace falta para el hash del Botón de pagos clásico). No la pongas en el frontend ni en el repo.
+- **Llave secreta** (`BOLD_SECRET_KEY`): verifica la firma de los avisos del webhook. Va solo en el servidor; nunca en el frontend ni en el repo.
 
 ### 2. Configuración
 
@@ -105,7 +105,7 @@ El servidor valida la talla contra ese run: si falta devuelve `size_required` y 
 
 ## Carrito y checkout
 
-El checkout del carrito envía `{ items: [{ slug, size, qty }] }` (máximo 8 líneas, 5 unidades por línea). El servidor recalcula cada precio, arma una sola orden con el total y registra el pedido en `data/orders.jsonl` antes de responder con la URL de Bold. La carpeta `data/` está en `.gitignore`: los pedidos no se versionan. La variable `ORDERS_FILE` cambia la ruta (las pruebas la apuntan a una carpeta temporal).
+El checkout del carrito envía `{ items: [{ slug, size, qty }] }` (máximo 8 líneas, 5 unidades por línea). El servidor recalcula cada precio, arma una sola orden con el total y guarda el pedido (con el ID `LNK_...` del link) antes de responder con la URL de Bold. La carpeta `data/` está en `.gitignore`: los pedidos no se versionan. La variable `ORDERS_FILE` cambia la ruta (las pruebas la apuntan a una carpeta temporal).
 
 Los ítems se describen en el campo `description` (por ejemplo `Amor M x1 · Vida — Long Walks L x2`). Para conciliar pedidos con el webhook, usa la `reference` que devuelve el endpoint.
 
@@ -116,12 +116,53 @@ Los ítems se describen en el campo `description` (por ejemplo `Amor M x1 · Vid
 - El endpoint limita a 8 links por IP por minuto.
 - El monto se recalcula siempre en el servidor a partir del slug.
 
+## Webhook: confirmación del pago y aviso a la tienda
+
+`/gracias` lo puede abrir cualquiera: la confirmación real llega por el webhook.
+
+```
+Bold  →  POST /api/bold/webhook  (encabezado x-bold-signature)
+      →  verifica la firma: HMAC-SHA256 en hex de base64(cuerpo), con BOLD_SECRET_KEY
+      →  busca el pedido por data.metadata.reference (el ID LNK_... del link)
+      →  marca el pedido: paid / rejected / voided
+      →  SALE_APPROVED o VOID_APPROVED: correo a la tienda con piezas, tallas,
+         total y datos de entrega
+      →  responde 200 (Bold espera la respuesta en menos de 2 s)
+```
+
+- Firma inválida → `400` y no se hace nada.
+- Bold reintenta: un evento ya procesado (mismo `id`) responde `200` sin repetir el correo.
+- Si el pago no corresponde a un pedido de la tienda (por ejemplo, un link creado a mano en
+  el panel), el correo llega igual, con lo que manda Bold.
+
+### Configurarlo
+
+1. **Panel de Bold → Integraciones → Webhooks → Configurar webhook**:
+   `https://<tu-dominio>/api/bold/webhook`.
+2. **Base de datos de pedidos** (Vercel no tiene disco): crea una base Redis de Upstash
+   desde *Vercel → Storage* (o en upstash.com) y conéctala al proyecto. Vercel agrega
+   `KV_REST_API_URL`/`KV_REST_API_TOKEN` (o `UPSTASH_REDIS_REST_URL`/`_TOKEN`). Los pedidos
+   se borran solos a los `ORDER_TTL_DAYS` días (120 por defecto).
+3. **Correo**: crea una cuenta en resend.com, verifica tu dominio y define
+   `RESEND_API_KEY`, `NOTIFY_EMAIL_TO` y `NOTIFY_EMAIL_FROM`. Sin dominio verificado,
+   Resend solo envía desde `onboarding@resend.dev` al correo dueño de la cuenta.
+4. `BOLD_SECRET_KEY` en las variables de entorno de Vercel.
+5. Vuelve a publicar y prueba desde el comprobante de una venta de pruebas con
+   **“Probar el webhook”**.
+
+En local, sin Redis, los pedidos van a `data/orders.jsonl` y los cambios de estado a
+`data/payments.jsonl` (los dos fuera de git).
+
+### Por confirmar con Bold
+
+- Qué llave firma los avisos en **modo de pruebas** (la documentación no lo dice claro).
+- La política de reintentos.
+
 ## Lo que falta para vender en serio
 
-1. **Confirmación real del pago.** El `callback_url` es solo una redirección: cualquiera puede escribir `/gracias`. Hace falta el **webhook** de Bold para marcar la venta como pagada. Siguiente paso natural: `POST /api/bold/webhook` que valide el payload y guarde el pedido.
-2. **Tallas e inventario.** Hoy cada link vende “1 unidad, sin talla”. Antes de producción hay que añadir selector de talla y descontar stock.
-3. **Hosting con backend.** En Netlify/Vercel estáticos el endpoint no existe. Opciones: usar la Vía A, desplegar `server.mjs` en un VPS, o mover el endpoint a una función serverless.
-4. **URL estable.** Un túnel `trycloudflare.com` cambia en cada arranque y rompe `callback_url`; para probar pagos usa un dominio fijo (o un túnel con nombre).
+1. **Inventario.** Descontar stock cuando llega `SALE_APPROVED` y mostrar tallas agotadas.
+2. **Correo al cliente.** Hoy solo se avisa a la tienda; Bold envía su propio comprobante.
+3. **Probar con plata real** una compra pequeña antes de anunciar.
 
 ## Pruebas
 

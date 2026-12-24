@@ -6,16 +6,24 @@
  *   BOLD_API_KEY  llave de identidad de Bold (nunca en el repo)
  *   BASE_URL      https://tu-dominio (para callback_url e image_url)
  *
- * Vercel no tiene disco persistente: el pedido se escribe en los logs de la
- * función con el prefijo [pedido]. Contiene datos personales del cliente.
+ * Vercel no tiene disco: los pedidos van a Redis (Upstash) si están
+ * UPSTASH_REDIS_REST_URL/TOKEN o KV_REST_API_URL/TOKEN. Sin eso solo quedan
+ * en el log con el prefijo [pedido] y el webhook no los encuentra.
  */
 import { createLinkHandler } from '../../server/link-handler.js';
+import { orderStoreFromEnv } from '../../server/order-store.js';
+
+const store = orderStoreFromEnv(process.env);
 
 const handle = createLinkHandler({
   apiKey: process.env.BOLD_API_KEY ?? '',
   apiBase: process.env.BOLD_API_BASE ?? 'https://integrations.api.bold.co',
   baseUrl: (process.env.BASE_URL ?? '').replace(/\/+$/, ''),
-  recordOrder: (record) => console.log('[pedido]', JSON.stringify(record)),
+  recordOrder: async (record) => {
+    await store.save(record);
+    // sin Redis el pedido solo sobrevive en el log de la función
+    if (store.kind !== 'redis') console.log('[pedido]', JSON.stringify(record));
+  },
 });
 
 export default async function handler(req, res) {

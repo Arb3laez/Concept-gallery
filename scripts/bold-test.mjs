@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+import { verifyBoldSignature } from '../server/webhook-handler.js';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -55,11 +57,21 @@ check('extractLinkUrl: basura', extractLinkUrl({ payload: { id: 1 } }) === null)
 
 let mode = 'url';
 let captured = null;
+let linkCount = 0;
+const emails = [];
 
 const mock = http.createServer((req, res) => {
   let body = '';
   req.on('data', (chunk) => (body += chunk));
   req.on('end', () => {
+    // Resend falso: guarda el correo y responde
+    if (req.url === '/emails') {
+      emails.push({ headers: req.headers, body: JSON.parse(body) });
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ id: 'email_1' }));
+      return;
+    }
+
     captured = { url: req.url, method: req.method, headers: req.headers, body: body ? JSON.parse(body) : null };
 
     if (mode === '500') {
@@ -69,7 +81,14 @@ const mock = http.createServer((req, res) => {
     }
 
     res.writeHead(200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(mode === 'nourl' ? { payload: { id: 'LNK_1' } } : { payload: { id: 'LNK_1', url: 'https://checkout.bold.co/pay/mock' } }));
+    linkCount += 1;
+    res.end(
+      JSON.stringify(
+        mode === 'nourl'
+          ? { payload: { id: 'LNK_1' } }
+          : { payload: { payment_link: `LNK_${linkCount}`, url: 'https://checkout.bold.co/pay/mock' } },
+      ),
+    );
   });
 });
 
@@ -107,6 +126,10 @@ process.env.BOLD_API_KEY = 'llave-test';
 process.env.BOLD_API_BASE = 'http://127.0.0.1:5399';
 process.env.BASE_URL = 'https://conceptgallery.co';
 process.env.BOLD_RATE_MAX = '100';
+process.env.BOLD_SECRET_KEY = 'secreto-de-prueba';
+process.env.RESEND_API_KEY = 're_prueba';
+process.env.RESEND_API_BASE = 'http://127.0.0.1:5399';
+process.env.NOTIFY_EMAIL_TO = 'tienda@example.com';
 
 // los pedidos de prueba van a una carpeta temporal, nunca a data/orders.jsonl
 const ordersDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cg-orders-'));
@@ -180,6 +203,11 @@ const checkoutOkBody = await checkoutOk.json();
 check('checkout válido → 200', checkoutOk.status === 200, String(checkoutOk.status));
 check('checkout: solo el método elegido en Bold', JSON.stringify(captured.body.payment_methods) === '["PSE"]', JSON.stringify(captured.body.payment_methods));
 check('checkout: envío en la descripción', String(captured.body.description).includes('Envío nacional'), captured.body.description);
+check(
+  'checkout: imagen con las piezas del pedido',
+  captured.body.image_url === 'https://conceptgallery.co/api/bold/image/amor.jpg',
+  captured.body.image_url,
+);
 check('checkout: envío por coordinar no suma', checkoutOkBody.total === 99000, String(checkoutOkBody.total));
 
 const checkoutBad = await post({
@@ -225,7 +253,7 @@ const plain = recorded.filter((r) => !r.customer);
 const withCustomer = recorded.filter((r) => r.customer);
 check(
   'pedido sin checkout guarda solo referencia, ítems, total y fecha',
-  plain.length === 2 && plain.every((r) => Object.keys(r).sort().join() === 'createdAt,items,reference,total'),
+  plain.length === 2 && plain.every((r) => Object.keys(r).sort().join() === 'createdAt,items,paymentLink,reference,status,total'),
 );
 check(
   'pedido del checkout guarda entrega y pago',
@@ -234,6 +262,91 @@ check(
     withCustomer[0].shipping.method === 'nacional' &&
     withCustomer[1].customer.address === '',
 );
+check('pedido guarda el ID del link de Bold', recorded.every((r) => /^LNK_\d+$/.test(r.paymentLink) && r.status === 'pending'));
+
+/* ---------------------------------------------------------------- webhook */
+
+const sign = (raw, key = 'secreto-de-prueba') =>
+  createHmac('sha256', key).update(Buffer.from(raw).toString('base64')).digest('hex');
+
+check('firma: válida', verifyBoldSignature('{"a":1}', sign('{"a":1}'), 'secreto-de-prueba'));
+check('firma: cuerpo alterado', !verifyBoldSignature('{"a":2}', sign('{"a":1}'), 'secreto-de-prueba'));
+check('firma: otra llave', !verifyBoldSignature('{"a":1}', sign('{"a":1}', 'otra'), 'secreto-de-prueba'));
+
+const checkoutOrder = withCustomer[0];
+const boldEvent = (type, id, reference = checkoutOrder.paymentLink) => ({
+  id,
+  type,
+  subject: `PAY-${id}`,
+  source: '/payments/links',
+  time: '2026-12-24T10:00:00Z',
+  data: {
+    payment_id: `PAY-${id}`,
+    metadata: { reference },
+    amount: { currency: 'COP', total: checkoutOrder.total },
+    payment_method: 'PSE',
+    payer_email: 'cliente@example.com',
+  },
+});
+const hook = (event, signature) => {
+  const raw = JSON.stringify(event);
+  return fetch('http://127.0.0.1:5182/api/bold/webhook', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-bold-signature': signature ?? sign(raw) },
+    body: raw,
+  });
+};
+
+const unsigned = await fetch('http://127.0.0.1:5182/api/bold/webhook', { method: 'POST', body: '{}' });
+check('webhook sin firma → 400', unsigned.status === 400, String(unsigned.status));
+const forged = await hook(boldEvent('SALE_APPROVED', 'evt-falso'), 'a'.repeat(64));
+check('webhook con firma falsa → 400', forged.status === 400, String(forged.status));
+check('firma falsa no avisa', emails.length === 0, String(emails.length));
+
+const approved = await hook(boldEvent('SALE_APPROVED', 'evt-1'));
+check('webhook aprobado → 200', approved.status === 200, String(approved.status));
+check('avisa a la tienda por correo', emails.length === 1, String(emails.length));
+const mail = emails[0]?.body ?? {};
+check('correo va a la tienda', JSON.stringify(mail.to) === '["tienda@example.com"]');
+check('correo con referencia y total', mail.subject?.includes(checkoutOrder.reference) && mail.subject?.includes('99.000'), mail.subject);
+check('correo con piezas y cliente', mail.text?.includes('amor · talla S') && mail.text?.includes('Ana Prueba') && mail.text?.includes('Calle 1 # 2-3'));
+check('llave de Resend en el encabezado', emails[0]?.headers.authorization === 'Bearer re_prueba');
+
+const again = await hook(boldEvent('SALE_APPROVED', 'evt-1'));
+check('evento repetido → 200 sin otro correo', again.status === 200 && emails.length === 1, String(emails.length));
+
+const rejected = await hook(boldEvent('SALE_REJECTED', 'evt-2', withCustomer[1].paymentLink));
+check('rechazado → 200 sin correo', rejected.status === 200 && emails.length === 1);
+
+const payments = fs.readFileSync(path.join(ordersDir, 'payments.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+check(
+  'estado del pedido actualizado',
+  payments.length === 2 &&
+    payments[0].reference === checkoutOrder.reference &&
+    payments[0].patch.status === 'paid' &&
+    payments[1].patch.status === 'rejected',
+  JSON.stringify(payments.map((p) => p.patch.status)),
+);
+
+const unknown = await hook(boldEvent('SALE_APPROVED', 'evt-3', 'LNK_NO_EXISTE'));
+check('pago sin pedido → 200 y aviso igual', unknown.status === 200 && emails.length === 2 && emails[1].body.text.includes('No encontramos el pedido'));
+
+/* ---------------------------------------------------------------- imagen del pedido */
+
+const { default: sharp } = await import('sharp');
+const imageRes = await fetch('http://127.0.0.1:5182/api/bold/image/amor~vida~alma.jpg');
+const imageBuf = Buffer.from(await imageRes.arrayBuffer());
+const imageMeta = await sharp(imageBuf).metadata().catch(() => ({}));
+check('imagen del pedido → 200 jpeg', imageRes.status === 200 && imageRes.headers.get('content-type') === 'image/jpeg', String(imageRes.status));
+check('imagen del pedido 900×1200', imageMeta.width === 900 && imageMeta.height === 1200, `${imageMeta.width}x${imageMeta.height}`);
+for (const bad of ['no-existe.jpg', 'amor~amor.jpg', 'private-show-dice.jpg', 'amor.png', '..%2Fserver.mjs']) {
+  const r = await fetch(`http://127.0.0.1:5182/api/bold/image/${bad}`);
+  check(`imagen inválida (${bad}) → rechazada`, r.status === 404 || r.status === 400, String(r.status));
+}
+
+const hookGet = await fetch('http://127.0.0.1:5182/api/bold/webhook');
+check('webhook GET → 405', hookGet.status === 405);
+
 fs.rmSync(ordersDir, { recursive: true, force: true });
 
 /* ---------------------------------------------------------------- función de Vercel */
@@ -266,6 +379,30 @@ check('Vercel: GET → 405', vercelGet.statusCode === 405);
 const vercelBad = fakeRes();
 await vercelHandler({ method: 'POST', headers: {}, body: '{no-json' }, vercelBad);
 check('Vercel: JSON inválido → 400', vercelBad.statusCode === 400);
+
+const { default: vercelImage } = await import('../api/bold/image/[file].js');
+const imgRes = fakeRes();
+imgRes.end = (body) => {
+  imgRes.body = body;
+  return imgRes;
+};
+await vercelImage({ method: 'GET', query: { file: 'vida~paz.jpg' } }, imgRes);
+check('Vercel: imagen del pedido → 200', imgRes.statusCode === 200 && imgRes.headers['content-type'] === 'image/jpeg' && imgRes.body?.length > 10000);
+
+const { POST: vercelWebhook } = await import('../api/bold/webhook.js');
+const vercelRaw = JSON.stringify(boldEvent('SALE_APPROVED', 'evt-vercel', 'LNK_OTRO'));
+const vercelHook = await vercelWebhook(
+  new Request('https://conceptgallery.co/api/bold/webhook', {
+    method: 'POST',
+    headers: { 'x-bold-signature': sign(vercelRaw) },
+    body: vercelRaw,
+  }),
+);
+check('Vercel: webhook firmado → 200', vercelHook.status === 200, String(vercelHook.status));
+const vercelForged = await vercelWebhook(
+  new Request('https://conceptgallery.co/api/bold/webhook', { method: 'POST', headers: { 'x-bold-signature': 'x' }, body: vercelRaw }),
+);
+check('Vercel: webhook con firma falsa → 400', vercelForged.status === 400);
 
 mock.close();
 console.log(failures === 0 ? '\nBold OK: unidad + e2e' : `\n${failures} fallos en Bold`);

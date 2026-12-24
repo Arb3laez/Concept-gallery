@@ -19,5 +19,8 @@
   "devDependencies": {
     "htmlparser2": "^12.0.0",
     "linkedom": "^0.18.15"
+  },
+  "dependencies": {
+    "sharp": "^0.34.5"
   }
 }

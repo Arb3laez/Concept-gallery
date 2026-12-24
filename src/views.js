@@ -288,13 +288,20 @@ function collectionItemCard(collection, item) {
 }
 
 export function collectionDetailPage(collection) {
-  const heroImages = (collection.hero ?? collection.images).slice(0, 3);
+  const clip = collection.video ? null : collection.heroVideo;
+  // con clip, dos fotos + el video (que va al centro en escritorio)
+  const heroImages = (collection.hero ?? collection.images).slice(0, clip ? 2 : 3);
   const posts = collection.posts ?? [];
   const postPhotos = posts.reduce((total, post) => total + post.photos.length, 0);
 
   return `
   <section class="capsule-hero">
-    <div class="capsule-hero__media">
+    <div class="capsule-hero__media${clip ? ' capsule-hero__media--clip' : ''}">
+      ${
+        clip
+          ? `<video class="capsule-hero__clip" src="${esc(clip.src)}" poster="${esc(clip.poster)}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>`
+          : ''
+      }
       ${collection.video ? mediaFor(collection, heroImages[0], 'capsule-hero__video', 'eager') : heroImages
         .map(
           (src, index) =>

@@ -301,6 +301,8 @@ export const pieceOfPhoto = (ref) => PIECES.find((p) => p.photos.includes(ref))?
  * - hero: fotos de la portada de la colección (si falta, images).
  * - video: MP4 corto y sin sonido. Si existe, reemplaza al póster y a la
  *   portada; las fotos quedan como imagen de carga.
+ * - heroVideo: { src, poster } clip vertical sin sonido que entra como un
+ *   panel más de la portada (al centro en escritorio, solo él en el celular).
  * - items[].image: foto con modelo. items[].sample / sampleBack: la prenda
  *   sola en fondo de estudio (vista «Producto»). Las piezas de la tienda
  *   (items[].piece) toman el sample de su ficha. La espalda no se muestra en
@@ -309,6 +311,7 @@ export const pieceOfPhoto = (ref) => PIECES.find((p) => p.photos.includes(ref))?
 export const COLLECTIONS = [
   {
     slug: 'climax',
+    heroVideo: { src: '/collections/videos/climax.mp4', poster: '/collections/videos/climax.jpg' },
     name: 'Climax',
     year: '2026',
     current: true,
@@ -341,6 +344,7 @@ export const COLLECTIONS = [
   },
   {
     slug: 'private-show',
+    heroVideo: { src: '/collections/videos/private-show.mp4', poster: '/collections/videos/private-show.jpg' },
     name: 'Private Show',
     year: '2024',
     description:
@@ -380,6 +384,7 @@ export const COLLECTIONS = [
   },
   {
     slug: 'variety',
+    heroVideo: { src: '/collections/videos/variety.mp4', poster: '/collections/videos/variety.jpg' },
     name: 'Variety',
     year: '2024',
     description:

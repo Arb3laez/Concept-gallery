@@ -120,5 +120,9 @@ export async function createBoldLink({ order, apiKey, apiBase = DEFAULT_API_BASE
     throw error;
   }
 
-  return { url, reference: order.reference, total: order.amount.total_amount, raw: json };
+  // ID del link (LNK_...): es lo que Bold manda en el webhook como metadata.reference
+  const payload = json?.payload ?? json ?? {};
+  const paymentLink = payload.payment_link ?? payload.id ?? null;
+
+  return { url, paymentLink, reference: order.reference, total: order.amount.total_amount, raw: json };
 }

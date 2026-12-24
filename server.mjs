@@ -4,6 +4,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createLinkHandler } from './server/link-handler.js';
+import { createWebhookHandler } from './server/webhook-handler.js';
+import { orderStoreFromEnv } from './server/order-store.js';
+import { notifierFromEnv } from './server/notify.js';
+import { orderImageResponse } from './server/order-image.js';
 
 const base = path.dirname(fileURLToPath(import.meta.url));
 
@@ -54,6 +58,8 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
   '.xml': 'application/xml; charset=utf-8',
 };
 
@@ -134,14 +140,10 @@ const ORDERS_FILE = process.env.ORDERS_FILE
   ? path.resolve(base, process.env.ORDERS_FILE)
   : path.join(base, 'data', 'orders.jsonl');
 
-const recordOrder = (record) => {
-  try {
-    fs.mkdirSync(path.dirname(ORDERS_FILE), { recursive: true });
-    fs.appendFileSync(ORDERS_FILE, `${JSON.stringify(record)}\n`);
-  } catch (error) {
-    console.error('[bold] no se pudo guardar el pedido', error.message);
-  }
-};
+// Con UPSTASH_REDIS_REST_URL/TOKEN usa Redis; si no, data/orders.jsonl
+// (y data/payments.jsonl para los avisos del webhook).
+const orderStore = orderStoreFromEnv(process.env, { file: ORDERS_FILE });
+const recordOrder = (record) => orderStore.save(record);
 
 /* ---------------------------------------------------------------- bold */
 
@@ -153,6 +155,41 @@ const handleLink = createLinkHandler({
   isDev,
   rateMax: Number(process.env.BOLD_RATE_MAX ?? 8), // las pruebas lo suben
 });
+
+const handleWebhook = createWebhookHandler({
+  secretKey: process.env.BOLD_SECRET_KEY ?? '',
+  store: orderStore,
+  notify: notifierFromEnv(process.env),
+});
+
+const readRaw = (req, limit = 100_000) =>
+  new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on('data', (chunk) => {
+      size += chunk.length;
+      if (size > limit) {
+        reject(new Error('payload_demasiado_grande'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+
+async function handleBoldWebhook(req, res) {
+  let raw;
+  try {
+    raw = await readRaw(req);
+  } catch (error) {
+    sendJson(res, 400, { error: 'bad_request', message: error.message });
+    return;
+  }
+  const { status, payload } = await handleWebhook(raw, req.headers['x-bold-signature']);
+  sendJson(res, status, payload);
+}
 
 async function handleBoldLink(req, res) {
   let body;
@@ -170,6 +207,32 @@ async function handleBoldLink(req, res) {
 
 const server = http.createServer((req, res) => {
   const cleanUrl = decodeURIComponent((req.url ?? '/').split('?')[0]);
+
+  const imageMatch = /^\/api\/bold\/image\/([^/]+)$/.exec(cleanUrl);
+  if (imageMatch) {
+    orderImageResponse(imageMatch[1])
+      .then(({ status, headers, body }) => {
+        res.writeHead(status, headers);
+        res.end(body);
+      })
+      .catch((error) => {
+        console.error('[imagen] fallo inesperado', error);
+        sendJson(res, 500, { error: 'internal_error' });
+      });
+    return;
+  }
+
+  if (cleanUrl === '/api/bold/webhook') {
+    if (req.method !== 'POST') {
+      sendJson(res, 405, { error: 'method_not_allowed' });
+      return;
+    }
+    handleBoldWebhook(req, res).catch((error) => {
+      console.error('[webhook] fallo inesperado', error);
+      sendJson(res, 500, { error: 'internal_error' });
+    });
+    return;
+  }
 
   if (cleanUrl === '/api/bold/link') {
     if (req.method !== 'POST') {
@@ -206,7 +269,7 @@ const server = http.createServer((req, res) => {
   const candidates = [path.join(root, 'public', rel), path.join(root, rel)];
   const baseName = path.basename(cleanUrl);
   const isAsset =
-    /\.(html|js|css|json|png|jpe?g|webp|svg|ico|woff2|txt|xml|md|webmanifest)$/i.test(cleanUrl) ||
+    /\.(html|js|css|json|png|jpe?g|webp|svg|ico|woff2|txt|xml|md|webmanifest|mp4|webm)$/i.test(cleanUrl) ||
     baseName.startsWith('_') ||
     baseName.startsWith('.');
   const tryFiles = isAsset ? candidates : [path.join(root, 'index.html')];
@@ -233,7 +296,24 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      send(res, 200, buffer, type);
+      // video: el navegador pide por rangos (Safari no reproduce sin esto)
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+      if (range && type.startsWith('video/')) {
+        const size = buffer.length;
+        const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+        const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+        if (start >= size || start > end) {
+          send(res, 416, '', type, { 'content-range': `bytes */${size}` });
+          return;
+        }
+        send(res, 206, buffer.subarray(start, end + 1), type, {
+          'content-range': `bytes ${start}-${end}/${size}`,
+          'accept-ranges': 'bytes',
+        });
+        return;
+      }
+
+      send(res, 200, buffer, type, type.startsWith('video/') ? { 'accept-ranges': 'bytes' } : {});
     });
   };
 

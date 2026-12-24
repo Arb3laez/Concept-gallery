@@ -29,5 +29,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/bold/image/*.js": {
+      "includeFiles": "public/products/**"
+    }
+  }
 }

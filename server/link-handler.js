@@ -5,10 +5,11 @@
  *
  * Devuelve { status, payload }: quien lo llama solo escribe la respuesta.
  */
-import { getPiece, photoByRef, sizesFor } from '../src/data/catalog.js';
+import { getPiece, sizesFor } from '../src/data/catalog.js';
 import { pricingFor } from '../src/data/pricing.js';
 import { validateCheckout } from '../src/data/checkout.js';
 import { buildCartOrder, buildReference, createBoldLink } from './bold.js';
+import { orderImagePath } from './order-image.js';
 
 const RATE_WINDOW_MS = 60_000;
 
@@ -113,14 +114,14 @@ export function createLinkHandler({ apiKey, apiBase, baseUrl, recordOrder, isDev
       ...lines.map((line) => `${line.name} ${line.size} x${line.qty}`),
       ...(checkout ? [checkout.shipping.label] : []),
     ].join(' · ');
-    const firstPiece = getPiece(lines[0].slug);
 
     const order = buildCartOrder({
       description,
       total,
       reference,
       baseUrl,
-      imagePath: photoByRef[firstPiece.photos[0]]?.src,
+      // una imagen con todas las piezas del pedido (Bold solo muestra una)
+      imagePath: orderImagePath(lines.map((line) => line.slug)),
       paymentMethods: checkout ? [checkout.payment.id] : undefined,
     });
 
@@ -134,6 +135,8 @@ export function createLinkHandler({ apiKey, apiBase, baseUrl, recordOrder, isDev
       await Promise.resolve()
         .then(() => recordOrder({
         reference: result.reference,
+        paymentLink: result.paymentLink,
+        status: 'pending',
         items: lines.map(({ slug, size, qty, priceCop }) => ({ slug, size, qty, priceCop })),
         total: result.total,
         createdAt: new Date().toISOString(),
