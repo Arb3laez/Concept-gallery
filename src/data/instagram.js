@@ -13,17 +13,6 @@ export const INSTAGRAM_POSTS = {
         "/collections/instagram/variety-30-07-2024-04.jpg",
       ],
     },
-    {
-      date: "12/08/2024",
-      caption: "Our first collection is available right now",
-      url: "https://instagram.com/p/C-lnCgTvlU5",
-      photos: [
-        "/collections/instagram/variety-12-08-2024-01.jpg",
-        "/collections/instagram/variety-12-08-2024-02.jpg",
-        "/collections/instagram/variety-12-08-2024-03.jpg",
-        "/collections/instagram/variety-12-08-2024-04.jpg",
-      ],
-    },
   ],
   'love-and-friendship': [
     {
@@ -77,21 +66,10 @@ export const INSTAGRAM_POSTS = {
         "/collections/instagram/private-show-13-12-2024-02.jpg",
         "/collections/instagram/private-show-13-12-2024-03.jpg",
         "/collections/instagram/private-show-13-12-2024-04.jpg",
-        "/collections/instagram/private-show-13-12-2024-05.jpg",
       ],
     },
   ],
   'climax': [
-    {
-      date: "04/02/2025",
-      caption: "Loading project... (anuncio: CLIMAX collection coming soon)",
-      url: "https://instagram.com/p/DFq4T7DveN_",
-      photos: [
-        "/collections/instagram/climax-04-02-2025-01.jpg",
-        "/collections/instagram/climax-04-02-2025-02.jpg",
-        "/collections/instagram/climax-04-02-2025-03.jpg",
-      ],
-    },
     {
       date: "17/12/2025",
       caption: "20/12/25 - Not For Resale (CLIMAXVERSE)",
