@@ -1817,6 +1817,21 @@ a.shop-card:hover .shop-card__name {
   padding-inline: 14px;
 }
 
+/* flecha de enlace externo */
+
+.ext-icon {
+  display: inline-block;
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  margin-left: 0.32em;
+  vertical-align: 0.02em;
+}
+
+.btn .ext-icon {
+  margin-left: 0;
+}
+
 /* botones */
 
 .btn {

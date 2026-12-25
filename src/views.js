@@ -27,6 +27,9 @@ const esc = (value) =>
 const img = (photo, className, loading = 'lazy', extra = '') =>
   `<img class="${className}" src="${photo.src}" alt="${esc(photo.alt)}" loading="${loading}" decoding="async"${extra ? ` ${extra}` : ''} />`;
 
+// Flecha de enlace externo en SVG: el carácter ↗ se ve como emoji en iPhone.
+const EXT = '<svg class="ext-icon" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.2 7.8 7.8 2.2M3.4 2.2h4.4v4.4" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="square"/></svg>';
+
 /* ---------------------------------------------------------------- chrome */
 
 export function header(path = '/') {
@@ -42,7 +45,7 @@ export function header(path = '/') {
       <nav class="site-nav" aria-label="Navegación principal">
         <a class="site-nav__link${active('/colecciones')}" href="/colecciones" data-link>Colecciones</a>
         <a class="site-nav__link${active('/archivo')}" href="/archivo" data-link>Archivo</a>
-        <a class="site-nav__link" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Instagram ↗</a>
+        <a class="site-nav__link" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Instagram${EXT}</a>
       </nav>
       <button class="site-header__cart" type="button" data-cart-open aria-label="Abrir carrito">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -59,7 +62,7 @@ export function header(path = '/') {
   <div class="mobile-nav" id="mobile-nav" hidden>
     <a href="/colecciones" data-link>Colecciones</a>
     <a href="/archivo" data-link>Archivo</a>
-    <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Instagram ↗</a>
+    <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Instagram${EXT}</a>
     <small>${BRAND.since} · ${BRAND.city}</small>
   </div>`;
 }
@@ -78,7 +81,7 @@ export function footer() {
             <h3>Tienda</h3>
             <p>${esc(BRAND.store.name)}</p>
             <p>${esc(BRAND.store.street)} · ${esc(BRAND.store.area)}</p>
-            <a href="${esc(BRAND.store.directionsUrl)}" target="_blank" rel="noreferrer">Cómo llegar ↗</a>
+            <a href="${esc(BRAND.store.directionsUrl)}" target="_blank" rel="noreferrer">Cómo llegar${EXT}</a>
           </div>
           <div class="site-footer__col">
             <h3>Contacto</h3>
@@ -216,7 +219,7 @@ export function storeSection() {
         </address>
         <p class="store__note">Pruébate las prendas antes de llevarlas. También puedes comprar en línea y recoger aquí tu pedido.</p>
         <div class="store__actions">
-          <a class="btn btn--solid" href="${esc(store.directionsUrl)}" target="_blank" rel="noreferrer">Cómo llegar ↗</a>
+          <a class="btn btn--solid" href="${esc(store.directionsUrl)}" target="_blank" rel="noreferrer">Cómo llegar${EXT}</a>
           <a class="btn btn--ghost" href="${esc(store.mapsUrl)}" target="_blank" rel="noreferrer">Ver en Google Maps</a>
         </div>
       </div>
@@ -394,7 +397,7 @@ export function collectionDetailPage(collection) {
           <header class="ig-post__head">
             <span class="label label--muted">${esc(post.date)}</span>
             <p class="ig-post__caption">${esc(post.caption)}</p>
-            <a class="ig-post__link" href="${esc(post.url)}" target="_blank" rel="noreferrer">Ver publicación ↗</a>
+            <a class="ig-post__link" href="${esc(post.url)}" target="_blank" rel="noreferrer">Ver publicación${EXT}</a>
           </header>
           <div class="ig-post__photos">
             ${post.photos
@@ -465,7 +468,7 @@ export function piecePage(piece) {
 
   const buyAction = piece.archive
     ? `
-    <a class="buy-button" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Preguntar por Instagram ↗</a>
+    <a class="buy-button" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Preguntar por Instagram${EXT}</a>
     <p class="buy-note">* Pieza de archivo de ${esc(collection?.name ?? 'una colección pasada')}. No está a la venta.</p>`
     : `
     <button class="buy-button" type="button" data-add-to-cart="${piece.slug}">Añadir al carrito</button>
@@ -541,7 +544,7 @@ export function piecePage(piece) {
               ${piece.archive ? '' : `<li>Tallas: ${sizes.join(' · ')}</li>`}
               <li>
                 ¿Dudas con la talla?
-                <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Escríbenos por Instagram ↗</a>
+                <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Escríbenos por Instagram${EXT}</a>
               </li>
             </ul>
           </section>
@@ -810,7 +813,7 @@ export function checkoutPage() {
       </form>
 
       <footer class="co-foot">
-        <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Ayuda por Instagram ↗</a>
+        <a href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Ayuda por Instagram${EXT}</a>
         <span>${BRAND.since} · ${BRAND.city}</span>
       </footer>
     </div>
