@@ -561,6 +561,101 @@ figure {
   max-width: 34ch;
 }
 
+/* tienda física */
+
+.store {
+  border-top: 1px solid var(--line);
+}
+
+.store__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+  gap: clamp(28px, 6vw, 96px);
+  align-items: center;
+}
+
+.store__info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 40ch;
+}
+
+.store__title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(34px, 4.6vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+}
+
+.store__title em {
+  font-style: italic;
+  color: var(--brown);
+}
+
+.store__address {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.store__note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.store__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.store__map {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.store__map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .store__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .store__info {
+    max-width: none;
+  }
+
+  .store__map {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 600px) {
+  .store__map {
+    aspect-ratio: 1 / 1;
+  }
+
+  .store__actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
 /* índice de cápsulas */
 
 .capsule-list {

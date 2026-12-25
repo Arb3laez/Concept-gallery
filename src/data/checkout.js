@@ -29,7 +29,7 @@ export const SHIPPING_OPTIONS = [
   {
     id: 'recoger',
     label: 'Recoger en Montería',
-    note: 'Calle 67 # 3-80 · El Recreo. Te avisamos cuando esté lista.',
+    note: 'Casa Sofán · Calle 67 # 3-80, El Recreo. Te avisamos cuando esté lista.',
     priceCop: 0,
     needsAddress: false,
   },

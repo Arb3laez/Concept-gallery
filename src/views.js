@@ -75,9 +75,10 @@ export function footer() {
         </div>
         <div class="site-footer__cols">
           <div class="site-footer__col">
-            <h3>Estudio</h3>
-            <p>${esc(BRAND.address)}</p>
-            <p>${BRAND.city}</p>
+            <h3>Tienda</h3>
+            <p>${esc(BRAND.store.name)}</p>
+            <p>${esc(BRAND.store.street)} · ${esc(BRAND.store.area)}</p>
+            <a href="${esc(BRAND.store.directionsUrl)}" target="_blank" rel="noreferrer">Cómo llegar ↗</a>
           </div>
           <div class="site-footer__col">
             <h3>Contacto</h3>
@@ -193,6 +194,40 @@ export function homePage() {
       </div>
       <div class="gallery-two">
         ${features.map(archiveFigure).join('')}
+      </div>
+    </div>
+  </section>
+
+  ${storeSection()}`;
+}
+
+/** Tienda física con mapa de Google (iframe diferido: no carga hasta acercarse). */
+export function storeSection() {
+  const store = BRAND.store;
+  return `
+  <section class="section store" id="tienda" aria-labelledby="tienda-titulo">
+    <div class="container store__grid">
+      <div class="store__info">
+        <span class="label label--muted">02 — Tienda</span>
+        <h2 class="store__title" id="tienda-titulo">Visítanos en <em>${esc(store.name)}</em></h2>
+        <address class="store__address">
+          <span>${esc(store.street)}</span>
+          <span>${esc(store.area)}</span>
+        </address>
+        <p class="store__note">Pruébate las prendas antes de llevarlas. También puedes comprar en línea y recoger aquí tu pedido.</p>
+        <div class="store__actions">
+          <a class="btn btn--solid" href="${esc(store.directionsUrl)}" target="_blank" rel="noreferrer">Cómo llegar ↗</a>
+          <a class="btn btn--ghost" href="${esc(store.mapsUrl)}" target="_blank" rel="noreferrer">Ver en Google Maps</a>
+        </div>
+      </div>
+      <div class="store__map">
+        <iframe
+          src="${esc(store.embedUrl)}"
+          title="Mapa: ${esc(store.name)}, ${esc(store.street)}, Montería"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        ></iframe>
       </div>
     </div>
   </section>`;

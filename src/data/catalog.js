@@ -429,6 +429,21 @@ export const BRAND = {
   address: 'Calle 67 # 3-80 · El Recreo, Montería',
   instagram: 'conceptgallerybrand',
   instagramUrl: 'https://instagram.com/conceptgallerybrand',
+  // Tienda física: dentro de Casa Sofán (misma dirección que `address`).
+  store: {
+    name: 'Casa Sofán',
+    street: 'Calle 67 # 3-80',
+    area: 'El Recreo, Montería, Córdoba',
+    lat: 8.7792551,
+    lng: -75.8670591,
+    mapsUrl:
+      'https://www.google.com/maps/place/Casa+Sof%C3%A1n/@8.7792551,-75.8670591,17z/data=!4m6!3m5!1s0x8e5a2f8890e36115:0xcdf0869abec623f6!8m2!3d8.7792551!4d-75.8670591!16s%2Fg%2F11sgvbv1fq',
+    directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=8.7792551%2C-75.8670591',
+    // mapa embebido (Compartir → Insertar un mapa): sin llave de API, con el
+    // marcador y la tarjeta del lugar por su id de Google
+    embedUrl:
+      'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1200!2d-75.8670591!3d8.7792551!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e5a2f8890e36115%3A0xcdf0869abec623f6!2sCasa%20Sof%C3%A1n!5e0!3m2!1ses!2sco!4v1766620800000!5m2!1ses!2sco',
+  },
 };
 
 export const MANIFESTO =
