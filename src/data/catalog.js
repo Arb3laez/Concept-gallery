@@ -53,10 +53,14 @@ export const PHOTOS = [
   photo('TRANS-404/03', 'trans-404-03.jpg', 'Transición a la Básica Negra: brazos en movimiento sobre fondo gris.'),
 ];
 
-// Vida Mujer: fotos de la colección Climax fuera de /catalog
+// Versiones hombre y mujer: fotos de la colección Climax fuera de /catalog.
+// Las PAZ/0x de /catalog son de la Paz corta, así que van con Paz Mujer.
 PHOTOS.push(
   { ref: 'VIDA-MUJER/01', src: '/collections/catalog/climax-W001.jpg', alt: 'Modelo con la camiseta corta Vida Mujer.' },
   { ref: 'VIDA-MUJER/02', src: '/collections/instagram/climax-29-12-2025-04.jpg', alt: 'Detalle del estampado de montañas de Vida Mujer.' },
+  { ref: 'PAZ-HOMBRE/01', src: '/collections/catalog/climax-002.jpg', alt: 'Modelo de espaldas con la camiseta Paz: dos estrellas rojas y PEAC3.' },
+  { ref: 'PAZ-HOMBRE/02', src: '/collections/instagram/climax-20-12-2025-02.jpg', alt: 'Polaroid con la camiseta Paz amarilla y PEAC3 escrito a mano.' },
+  { ref: 'PAZ-MUJER/01', src: '/collections/catalog/climax-W002.jpg', alt: 'Modelo con la camiseta corta Paz Mujer.' },
 );
 
 export const photoByRef = Object.fromEntries(PHOTOS.map((p) => [p.ref, p]));
@@ -148,12 +152,28 @@ export const PIECES = [
     description:
       'La paz es encontrar equilibrio dentro de nosotros mismos y armonía con aquello que nos rodea. Es la libertad de ser sin necesidad de demostrar, aparentar o buscar aprobación. Vestir la paz es sentirnos cómodos con nuestra propia identidad y encontrar plenitud en quienes somos.',
     details: [
-      { label: 'Corte', value: 'Corto y oversize, con caída recta.' },
-      { label: 'Estampado', value: 'Estrella roja dibujada a mano sobre el pecho.' },
+      { label: 'Corte', value: 'Oversize, hombro caído y manga corta.' },
+      { label: 'Estampado', value: 'Estrella roja dibujada a mano con PEAC3 sobre el pecho.' },
       { label: 'Edición', value: 'Primera edición — 2026.' },
       { label: 'Entrega', value: 'Coordinamos por Instagram. Cobertura nacional.' },
     ],
-    photos: ['PAZ/02', 'PAZ/01', 'PAZ/03', 'PAZ/04'],
+    photos: ['PAZ-HOMBRE/01', 'PAZ-HOMBRE/02'],
+  },
+  {
+    slug: 'paz-mujer',
+    name: 'Paz Mujer',
+    product: { front: '/products/paz-mujer-frente.jpg', back: '/products/paz-mujer-espalda.jpg' },
+    concept: 'The art of feeling',
+    colorway: 'Amarillo / Estrella roja',
+    description:
+      'La versión corta de Paz. La paz es encontrar equilibrio dentro de nosotros mismos y armonía con aquello que nos rodea. Vestir la paz es sentirnos cómodos con nuestra propia identidad y encontrar plenitud en quienes somos.',
+    details: [
+      { label: 'Corte', value: 'Crop y oversize, con caída recta.' },
+      { label: 'Estampado', value: 'Estrella roja dibujada a mano con PEAC3 sobre el pecho.' },
+      { label: 'Edición', value: 'Primera edición — 2026.' },
+      { label: 'Entrega', value: 'Coordinamos por Instagram. Cobertura nacional.' },
+    ],
+    photos: ['PAZ/02', 'PAZ-MUJER/01', 'PAZ/01', 'PAZ/03', 'PAZ/04'],
   },
   {
     slug: 'basica-negra',
@@ -332,14 +352,7 @@ export const COLLECTIONS = [
       { code: '005', image: '/collections/catalog/climax-005.jpg', piece: 'basica-blanca' },
       { code: '006', image: '/collections/catalog/climax-006.jpg', piece: 'basica-negra' },
       { code: 'W001', image: '/collections/catalog/climax-W001.jpg', piece: 'vida-mujer' },
-      // versión de mujer de Paz: mismo sample que la pieza
-      {
-        code: 'W002',
-        name: 'Paz — Mujer',
-        image: '/collections/catalog/climax-W002.jpg',
-        sample: '/products/paz-frente.jpg',
-        sampleBack: '/products/paz-espalda.jpg',
-      },
+      { code: 'W002', image: '/collections/catalog/climax-W002.jpg', piece: 'paz-mujer' },
     ],
   },
   {

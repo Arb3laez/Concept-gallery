@@ -22,6 +22,7 @@ export const PRICING = {
   'vida-mujer': { priceCop: BASE_PRICE_COP, boldLink: null },
   alma: { priceCop: BASE_PRICE_COP, boldLink: null },
   paz: { priceCop: BASE_PRICE_COP, boldLink: null },
+  'paz-mujer': { priceCop: BASE_PRICE_COP, boldLink: null },
   'basica-negra': { priceCop: BASE_PRICE_COP, boldLink: null },
   'basica-blanca': { priceCop: BASE_PRICE_COP, boldLink: null },
 };

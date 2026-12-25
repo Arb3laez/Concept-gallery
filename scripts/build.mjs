@@ -46,7 +46,7 @@ fs.copyFileSync(path.join(dist, 'index.html'), path.join(dist, '404.html'));
 // robots + sitemap
 const routes = ['/', '/colecciones', '/coleccion', '/archivo'];
 for (const slug of ['private-show', 'love-and-friendship', 'variety']) routes.push(`/colecciones/${slug}`);
-for (const slug of ['amor', 'vida', 'alma', 'paz', 'basica-negra', 'basica-blanca']) {
+for (const slug of ['amor', 'vida', 'vida-mujer', 'alma', 'paz', 'paz-mujer', 'basica-negra', 'basica-blanca']) {
   routes.push(`/pieza/${slug}`);
 }
 
