@@ -54,5 +54,20 @@ check('mezcla precios y faltantes', mixto.amount === 200000 && mixto.missing ===
 cart.clear();
 check('vaciar deja 0', cart.isEmpty() && cart.count() === 0);
 
+// tope por inventario: vida M tiene 1 unidad, vida S ninguna
+cart.setLimit((slug, size) => (slug === 'vida' ? { S: 0, M: 1, L: 3 }[size] : Infinity));
+const una = cart.add({ slug: 'vida', size: 'M' });
+const otra = cart.add({ slug: 'vida', size: 'M' });
+check('no pasa de las unidades disponibles', una.ok && !otra.ok && otra.reason === 'max' && cart.count() === 1);
+cart.setQty('vida', 'M', 5);
+check('setQty respeta el inventario', cart.getItems()[0].qty === 1);
+check('maxQty combina inventario y carrito', cart.maxQty('vida', 'M') === 1 && cart.maxQty('vida', 'L') === 3 && cart.maxQty('amor', 'M') === 5);
+check('talla sin unidades no se añade', cart.add({ slug: 'vida', size: 'S' }).reason === 'sold_out');
+cart.add({ slug: 'vida', size: 'L', qty: 3 });
+cart.setLimit((slug, size) => (slug === 'vida' && size === 'L' ? 2 : Infinity));
+check('recorta si baja el inventario', cart.getItems().find((item) => item.size === 'L').qty === 2);
+cart.setLimit(null);
+cart.clear();
+
 console.log(failures === 0 ? '\nCarrito OK' : `\n${failures} fallos en el carrito`);
 process.exit(failures === 0 ? 0 : 1);

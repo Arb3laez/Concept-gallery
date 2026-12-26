@@ -1649,6 +1649,16 @@ a.shop-card:hover .shop-card__name {
   color: rgba(15, 13, 11, 0.38);
 }
 
+.cart-item__low {
+  color: var(--brown);
+  font-weight: 600;
+}
+
+.cart-item__qty button[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .cart-item__out {
   color: var(--rust);
   font-weight: 600;

@@ -1,4 +1,9 @@
 import { parseHTML } from 'linkedom';
+import { STOCK } from '../src/data/stock.js';
+
+// stock propio: no depende del Excel real (amor M = 2 unidades)
+for (const slug of Object.keys(STOCK)) delete STOCK[slug];
+STOCK.amor = { S: 5, M: 2, L: 0 };
 
 let nonce = 0;
 
@@ -103,6 +108,11 @@ check('total con precio', /$/.test(pieceDoc.querySelector('[data-cart-total]')?.
 const plus = pieceDoc.querySelector('[data-qty-inc]');
 click(second.window, plus);
 check('sube la cantidad', cart.count() === 2);
+const plusAtMax = pieceDoc.querySelector('[data-qty-inc]');
+check('«+» deshabilitado al llegar a las unidades disponibles', plusAtMax?.disabled === true);
+click(second.window, plusAtMax);
+check('no pasa de 2 unidades', cart.count() === 2);
+check('avisa «Solo quedan 2»', /Solo quedan 2/.test(pieceDoc.querySelector('.cart-item__meta')?.textContent ?? ''));
 
 const removeButton = pieceDoc.querySelector('[data-cart-remove]');
 click(second.window, removeButton);

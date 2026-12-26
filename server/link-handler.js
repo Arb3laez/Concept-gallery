@@ -5,7 +5,7 @@
  *
  * Devuelve { status, payload }: quien lo llama solo escribe la respuesta.
  */
-import { getPiece, sizesFor, soldOutFor } from '../src/data/catalog.js';
+import { getPiece, sizesFor, soldOutFor, unitsFor } from '../src/data/catalog.js';
 import { pricingFor } from '../src/data/pricing.js';
 import { validateCheckout } from '../src/data/checkout.js';
 import { buildCartOrder, buildReference, createBoldLink } from './bold.js';
@@ -105,6 +105,16 @@ export function createLinkHandler({ apiKey, apiBase, baseUrl, recordOrder, isDev
       }
 
       const qty = Math.min(Math.max(Number.parseInt(raw.qty ?? 1, 10) || 1, 1), 5);
+      const units = sizes.length ? unitsFor(piece, size) : Infinity;
+      if (qty > units) {
+        return reply(409, {
+          error: 'insufficient_stock',
+          message: `${units === 1 ? 'Solo queda 1 unidad' : `Solo quedan ${units} unidades`} de ${piece.name} en talla ${size}. Ajusta la cantidad en el carrito.`,
+          slug,
+          size,
+          available: units,
+        });
+      }
       lines.push({ slug, name: piece.name, size, qty, priceCop: pricing.priceCop });
     }
 

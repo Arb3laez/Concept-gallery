@@ -19,14 +19,24 @@ export const SIZE_RUN = ['S', 'M', 'L'];
 
 export const sizesFor = (piece) => piece.sizes ?? SIZE_RUN;
 
+/** Tope de unidades que se publican y que se pueden pedir de una talla. */
+export const MAX_UNITS_SHOWN = 5;
+
 /**
- * Tallas agotadas de una prenda según el inventario (src/data/stock.js, que
- * genera `npm run inventario` desde el Excel). Sin datos: `piece.soldOut`.
+ * Unidades disponibles de una talla según el inventario (src/data/stock.js,
+ * que genera `npm run inventario` desde el Excel). Infinity = sin datos (se
+ * vende sin límite de inventario, solo con el del carrito).
  */
-export const soldOutFor = (piece, stock = STOCK) => {
+export const unitsFor = (piece, size, stock = STOCK) => {
   const sizes = stock[piece.slug];
-  return sizes ? sizesFor(piece).filter((size) => !sizes[size]) : (piece.soldOut ?? []);
+  if (!sizes) return (piece.soldOut ?? []).includes(size) ? 0 : Infinity;
+  const value = sizes[size];
+  if (typeof value === 'number') return Math.max(0, Math.floor(value));
+  return value ? Infinity : 0;
 };
+
+/** Tallas agotadas de una prenda. */
+export const soldOutFor = (piece, stock = STOCK) => sizesFor(piece).filter((size) => unitsFor(piece, size, stock) <= 0);
 
 /** true si la prenda tiene al menos una talla disponible. */
 export const hasStock = (piece, stock = STOCK) => soldOutFor(piece, stock).length < sizesFor(piece).length;

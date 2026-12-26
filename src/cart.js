@@ -10,6 +10,10 @@ const MAX_LINES = 8;
 
 const memory = new Map();
 
+// tope de inventario por línea (lo fija la app con las unidades de stock.js)
+let limitFor = () => Infinity;
+const maxFor = (slug, size) => Math.min(MAX_QTY, Math.max(0, limitFor(slug, size)));
+
 const readRaw = () => {
   try {
     if (typeof localStorage !== 'undefined') return localStorage.getItem(KEY);
@@ -85,15 +89,19 @@ export const add = ({ slug, size, qty = 1 }) => {
 
   const existing = items.find((item) => lineKey(item.slug, item.size) === lineKey(slug, size));
 
+  const max = maxFor(slug, size);
+  if (max <= 0) return { ok: false, reason: 'sold_out' };
+
   if (existing) {
-    existing.qty = Math.min(existing.qty + qty, MAX_QTY);
+    if (existing.qty >= max) return { ok: false, reason: 'max', max };
+    existing.qty = Math.min(existing.qty + qty, max);
     commit();
     return { ok: true, reason: 'updated' };
   }
 
   if (items.length >= MAX_LINES) return { ok: false, reason: 'full' };
 
-  items.push({ slug, size, qty: Math.min(Math.max(qty, 1), MAX_QTY) });
+  items.push({ slug, size, qty: Math.min(Math.max(qty, 1), max) });
   commit();
   return { ok: true, reason: 'added' };
 };
@@ -105,9 +113,32 @@ export const setQty = (slug, size, qty) => {
   if (qty <= 0) {
     items.splice(index, 1);
   } else {
-    items[index].qty = Math.min(qty, MAX_QTY);
+    // sin unidades se deja la cantidad: la línea se marca como agotada
+    const max = maxFor(slug, size);
+    items[index].qty = max > 0 ? Math.min(qty, max) : Math.min(qty, items[index].qty);
   }
   commit();
+};
+
+/** Máximo que se puede pedir de una línea (carrito e inventario). */
+export const maxQty = (slug, size) => maxFor(slug, size);
+
+/**
+ * Fija el tope de inventario y recorta las líneas que lo superan (p. ej. una
+ * cantidad guardada antes de que bajara el stock). Las agotadas se dejan para
+ * avisar en el carrito.
+ */
+export const setLimit = (fn) => {
+  limitFor = typeof fn === 'function' ? fn : () => Infinity;
+  let changed = false;
+  for (const item of items) {
+    const max = maxFor(item.slug, item.size);
+    if (max > 0 && item.qty > max) {
+      item.qty = max;
+      changed = true;
+    }
+  }
+  if (changed) commit();
 };
 
 export const remove = (slug, size) => {

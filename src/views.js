@@ -14,6 +14,7 @@ import {
   pieceOfPhoto,
   sizesFor,
   soldOutFor,
+  unitsFor,
 } from './data/catalog.js';
 
 const esc = (value) =>
@@ -518,7 +519,7 @@ export function piecePage(piece) {
               .map(
                 (size) => `
               <button class="size-option${soldOut.includes(size) ? ' is-sold-out' : ''}" type="button"
-                role="radio" aria-checked="false" data-size="${esc(size)}"
+                role="radio" aria-checked="false" data-size="${esc(size)}"${Number.isFinite(unitsFor(piece, size)) ? ` data-units="${unitsFor(piece, size)}"` : ''}
                 ${soldOut.includes(size) ? `disabled aria-disabled="true" aria-label="${esc(size)}, agotada" title="Agotada"` : ''}>
                 ${esc(size)}
               </button>`,

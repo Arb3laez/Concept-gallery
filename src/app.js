@@ -1,4 +1,4 @@
-import { getCollection, getPiece, photoByRef, soldOutFor } from './data/catalog.js';
+import { getCollection, getPiece, photoByRef, soldOutFor, unitsFor } from './data/catalog.js';
 import { pricingFor, formatCop } from './data/pricing.js';
 import * as cart from './cart.js';
 import { SHIPPING_OPTIONS, shippingFor, validateCheckout } from './data/checkout.js';
@@ -243,6 +243,14 @@ const isSoldOut = (item) => {
   return Boolean(piece && soldOutFor(piece).includes(item.size));
 };
 
+/** «Solo queda 1» cuando la línea llegó al máximo por inventario (no por el tope del carrito). */
+const lowStockNote = (item) => {
+  const piece = getPiece(item.slug);
+  const units = piece ? unitsFor(piece, item.size) : Infinity;
+  if (!Number.isFinite(units) || units >= cart.CART_LIMITS.MAX_QTY || item.qty < units) return '';
+  return ` · <span class="cart-item__low">${units === 1 ? 'Solo queda 1' : `Solo quedan ${units}`}</span>`;
+};
+
 function cartRow(item) {
   const piece = getPiece(item.slug);
   if (!piece) return '';
@@ -258,11 +266,11 @@ function cartRow(item) {
     </a>
     <div class="cart-item__info">
       <p class="cart-item__name">${piece.name}</p>
-      <p class="cart-item__meta">Talla ${item.size}${isSoldOut(item) ? ' · <strong class="cart-item__out">Agotada, quítala para continuar</strong>' : ''}</p>
+      <p class="cart-item__meta">Talla ${item.size}${isSoldOut(item) ? ' · <strong class="cart-item__out">Agotada, quítala para continuar</strong>' : lowStockNote(item)}</p>
       <div class="cart-item__qty">
         <button type="button" data-qty-dec aria-label="Quitar una unidad de ${piece.name}">−</button>
         <span aria-live="polite">${item.qty}</span>
-        <button type="button" data-qty-inc aria-label="Añadir una unidad de ${piece.name}">+</button>
+        <button type="button" data-qty-inc aria-label="Añadir una unidad de ${piece.name}"${item.qty >= cart.maxQty(item.slug, item.size) ? ' disabled title="No hay más unidades disponibles"' : ''}>+</button>
       </div>
     </div>
     <div class="cart-item__right">
@@ -361,7 +369,14 @@ function addToCart(slug) {
   const result = cart.add({ slug, size, qty: 1 });
 
   if (!result.ok) {
-    if (status) status.textContent = 'No pudimos añadirlo. Revisa tu carrito.';
+    if (status) {
+      status.textContent =
+        result.reason === 'max'
+          ? `Ya tienes en el carrito todas las unidades disponibles de la talla ${size}.`
+          : result.reason === 'sold_out'
+            ? `La talla ${size} está agotada.`
+            : 'No pudimos añadirlo. Revisa tu carrito.';
+    }
     return;
   }
 
@@ -848,7 +863,9 @@ document.addEventListener('click', (event) => {
       option.setAttribute('aria-checked', String(active));
     });
     const label = document.querySelector('[data-size-label]');
-    if (label) label.textContent = `Talla: ${sizeOption.dataset.size}`;
+    const units = Number(sizeOption.dataset.units);
+    const low = units === 1 ? ' · Última unidad' : units > 1 && units <= 3 ? ` · Quedan ${units}` : '';
+    if (label) label.textContent = `Talla: ${sizeOption.dataset.size}${low}`;
     const status = document.querySelector('[data-buy-status]');
     if (status) status.textContent = '';
     return;
@@ -936,6 +953,12 @@ window.addEventListener('scroll', updateHeader, { passive: true });
 window.addEventListener('popstate', () => render());
 
 /* ---------------------------------------------------------------- arranque */
+
+// el carrito no deja pedir más unidades de las que hay en el inventario
+cart.setLimit((slug, size) => {
+  const piece = getPiece(slug);
+  return piece ? unitsFor(piece, size) : 0;
+});
 
 cart.subscribe(() => {
   syncCart();

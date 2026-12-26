@@ -10,7 +10,8 @@
  * (CLX-001, CLX-W002…) y columnas S, M y L con las unidades. Una celda vacía
  * cuenta como talla no disponible.
  *
- * A la web solo llega disponible / agotado, nunca las cantidades: el archivo
+ * A la web llegan las unidades con tope de MAX_UNITS_SHOWN (5, lo máximo que
+ * se puede pedir por línea): con 12 unidades se publica 5. El archivo
  * generado es público. Después de correrlo: revisa el resumen, haz commit y
  * publica.
  *
@@ -20,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { COLLECTIONS, PIECES, sizesFor } from '../src/data/catalog.js';
+import { COLLECTIONS, MAX_UNITS_SHOWN, PIECES, sizesFor } from '../src/data/catalog.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_FILE = path.join(root, 'data', 'inventario', 'Inventario Concept Gallery - con fotos.xlsx');
@@ -136,16 +137,16 @@ for (const n of rowNumbers.filter((r) => r > headerRow)) {
   for (const size of ['S', 'M', 'L']) {
     const value = rows[n][columnOf[size]];
     if (value === null || value === undefined || String(value).trim() === '') {
-      stock[slug][size] = false;
+      stock[slug][size] = 0;
       continue;
     }
     const units = Number(value);
     if (!Number.isFinite(units) || units < 0) {
       problems.push(`fila ${n}: ${ref} talla ${size} tiene «${value}», no un número`);
-      stock[slug][size] = false;
+      stock[slug][size] = 0;
       continue;
     }
-    stock[slug][size] = units > 0;
+    stock[slug][size] = Math.min(Math.floor(units), MAX_UNITS_SHOWN);
   }
 }
 
@@ -154,7 +155,7 @@ if (missing.length) problems.push(`sin fila en el Excel (se venden sin límite):
 
 const today = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD en hora local
 const lines = PIECES.filter((piece) => stock[piece.slug]).map((piece) => {
-  const sizes = sizesFor(piece).map((size) => `${size}: ${stock[piece.slug][size] ?? false}`).join(', ');
+  const sizes = sizesFor(piece).map((size) => `${size}: ${stock[piece.slug][size] ?? 0}`).join(', ');
   return `  ${/^[a-z]+$/.test(piece.slug) ? piece.slug : `'${piece.slug}'`}: { ${sizes} },`;
 });
 
@@ -165,8 +166,9 @@ fs.writeFileSync(
  * GENERADO por scripts/inventario.mjs desde «${path.basename(file)}» el ${today}.
  * No lo edites a mano: actualiza el Excel y corre \`npm run inventario\`.
  *
- * true = hay unidades; false = agotada (se tacha y no se puede comprar).
- * Una prenda que no está aquí se vende sin límite. No se publican cantidades.
+ * Unidades por talla, con tope de ${MAX_UNITS_SHOWN} (más de ${MAX_UNITS_SHOWN} se publica como ${MAX_UNITS_SHOWN}).
+ * 0 = agotada: se tacha y no se puede comprar. No se pueden pedir más
+ * unidades de las que hay. Una prenda que no está aquí se vende sin límite.
  */
 export const STOCK = {
 ${lines.join('\n')}
@@ -177,7 +179,7 @@ ${lines.join('\n')}
 console.log(`Inventario: ${path.basename(file)} · hoja «${sheetName}»`);
 for (const piece of PIECES) {
   const s = stock[piece.slug];
-  const marks = s ? sizesFor(piece).map((size) => `${size} ${s[size] ? '✓' : '✗'}`).join('  ') : 'sin datos';
+  const marks = s ? sizesFor(piece).map((size) => `${size} ${s[size] ? s[size] : '✗'}`).join('  ') : 'sin datos';
   console.log(`  ${piece.name.padEnd(16)} ${marks}`);
 }
 for (const problem of problems) console.warn(`  aviso: ${problem}`);

@@ -66,7 +66,7 @@ El carrito vive en el cliente (`src/cart.js`) y persiste en `localStorage`:
 
 - Se agrega desde la ficha con talla obligatoria.
 - Cada línea es pieza + talla; la misma combinación se fusiona.
-- Límites: 5 unidades por línea, 8 líneas distintas.
+- Límites: 5 unidades por línea (o las que haya en inventario, si son menos), 8 líneas distintas.
 - El drawer muestra cantidades, subtotal y el total.
 - Si una pieza no tiene precio, el checkout se bloquea con un aviso en vez de cobrar mal.
 - Al finalizar, envía todas las líneas a `POST /api/bold/link` y redirige al checkout de Bold.
@@ -80,10 +80,10 @@ Las tallas sin unidades se tachan en la web y no se pueden comprar. Los datos sa
 2. Corre `npm run inventario` (o `npm run inventario -- "otra/ruta.xlsx"`). Regenera `src/data/stock.js` y muestra un resumen ✓/✗ por talla.
 3. Haz commit de `src/data/stock.js` y publica.
 
-- A la web solo llega disponible/agotada, nunca las cantidades.
+- A la web llegan las unidades con tope de 5 (lo máximo por línea): con 12 unidades se publica 5. No se puede pedir más de lo que hay; con 1 a 3 unidades la ficha avisa «Última unidad» o «Quedan N».
 - Una celda vacía cuenta como talla no disponible.
 - Si todas las tallas de una pieza están agotadas, la ficha muestra «Agotado» y no tiene botón de compra.
-- El servidor también rechaza tallas agotadas (`409 sold_out`), y el carrito avisa si tiene una línea agotada guardada.
+- El servidor también rechaza tallas agotadas (`409 sold_out`) y cantidades mayores a las disponibles (`409 insufficient_stock`). El carrito avisa si tiene una línea agotada guardada y recorta las cantidades que superen el inventario.
 - Una venta no descuenta stock sola: después de vender, actualiza el Excel y repite los pasos.
 
 ## Pagos

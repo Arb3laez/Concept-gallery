@@ -145,7 +145,7 @@ PRICING.paz.priceCop = null; // se prueba el caso sin precio
 // stock en memoria: las pruebas no dependen del inventario real del Excel
 const realStock = structuredClone(STOCK);
 for (const slug of Object.keys(STOCK)) delete STOCK[slug];
-STOCK.alma = { S: true, M: false, L: true };
+STOCK.alma = { S: true, M: false, L: 1 };
 STOCK['basica-blanca'] = { S: false, M: false, L: false };
 
 check('soldOutFor lee el stock', soldOutFor(getPiece('alma')).join() === 'M');
@@ -186,6 +186,10 @@ check('talla inválida → 400 size_invalid', badSize.status === 400 && badSizeB
 const soldOut = await post({ slug: 'alma', qty: 1, size: 'M' });
 const soldOutBody = await soldOut.json();
 check('talla agotada → 409 sold_out', soldOut.status === 409 && soldOutBody.error === 'sold_out' && /agotada/.test(soldOutBody.message), String(soldOut.status));
+
+const tooMany = await post({ slug: 'alma', qty: 2, size: 'L' });
+const tooManyBody = await tooMany.json();
+check('más unidades de las que hay → 409 insufficient_stock', tooMany.status === 409 && tooManyBody.error === 'insufficient_stock' && tooManyBody.available === 1, String(tooMany.status));
 
 const multi = await post({
   items: [
