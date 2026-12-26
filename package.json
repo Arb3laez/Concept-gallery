@@ -8,6 +8,7 @@
     "dev": "node server.mjs",
     "start": "node server.mjs",
     "build": "node scripts/build.mjs",
+    "inventario": "node scripts/inventario.mjs",
     "preview": "node scripts/build.mjs && node server.mjs --root dist --port 5179",
     "tunnel": "cloudflared tunnel --url http://127.0.0.1:5178",
     "tunnel:preview": "cloudflared tunnel --url http://127.0.0.1:5179",

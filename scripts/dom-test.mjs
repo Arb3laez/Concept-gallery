@@ -1,4 +1,10 @@
 import { parseHTML } from 'linkedom';
+import { STOCK } from '../src/data/stock.js';
+
+// stock de prueba (en memoria): no depende del inventario real
+for (const slug of Object.keys(STOCK)) delete STOCK[slug];
+STOCK.vida = { S: false, M: true, L: false };
+STOCK['basica-blanca'] = { S: false, M: false, L: false };
 
 let nonce = 0;
 
@@ -54,6 +60,8 @@ async function load(path) {
 }
 
 const cases = [
+  { path: '/pieza/vida', title: 'Tallas agotadas', check: (d) => d.querySelectorAll('.size-option.is-sold-out[disabled]').length === 2 && d.querySelector('.size-option[data-size="M"]:not([disabled])') !== null && d.querySelector('[data-add-to-cart="vida"]') !== null && d.querySelector('.stock-row__left')?.textContent.includes('Disponible en M') },
+  { path: '/pieza/basica-blanca', title: 'Pieza agotada', check: (d) => d.querySelectorAll('.size-option[disabled]').length === 3 && d.querySelector('[data-add-to-cart]') === null && d.querySelector('.buy-button--sold-out[disabled]')?.textContent.trim() === 'Agotado' },
   { path: '/', title: 'Inicio', check: (d) => d.querySelectorAll('.piece-card').length === 8 && d.querySelector('.hero__badge')?.textContent.includes('4 conceptos') && d.querySelector('[data-cart-checkout]') !== null && d.querySelector('[data-cart-open]') !== null && d.querySelector('#cart-drawer').hasAttribute('inert') },
   { path: '/coleccion', title: 'Colección', check: (d) => d.querySelectorAll('.piece-card').length === 8 && d.querySelector('.piece-card__concept') !== null },
   { path: '/catalogo', title: 'Catálogo (alias)', check: (d) => d.querySelectorAll('.piece-card').length === 8 },

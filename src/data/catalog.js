@@ -6,6 +6,7 @@
  */
 
 import { INSTAGRAM_POSTS } from './instagram.js';
+import { STOCK } from './stock.js';
 
 const photo = (ref, file, alt) => ({ ref, src: `/catalog/${file}`, alt });
 
@@ -17,6 +18,18 @@ const photo = (ref, file, alt) => ({ ref, src: `/catalog/${file}`, alt });
 export const SIZE_RUN = ['S', 'M', 'L'];
 
 export const sizesFor = (piece) => piece.sizes ?? SIZE_RUN;
+
+/**
+ * Tallas agotadas de una prenda según el inventario (src/data/stock.js, que
+ * genera `npm run inventario` desde el Excel). Sin datos: `piece.soldOut`.
+ */
+export const soldOutFor = (piece, stock = STOCK) => {
+  const sizes = stock[piece.slug];
+  return sizes ? sizesFor(piece).filter((size) => !sizes[size]) : (piece.soldOut ?? []);
+};
+
+/** true si la prenda tiene al menos una talla disponible. */
+export const hasStock = (piece, stock = STOCK) => soldOutFor(piece, stock).length < sizesFor(piece).length;
 
 export const PHOTOS = [
   photo('TRANS/01', 'trans-01.jpg', 'Rack con la colección completa y dos modelos entre ramas secas.'),

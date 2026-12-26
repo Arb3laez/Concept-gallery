@@ -7,7 +7,8 @@ import path from 'node:path';
 
 import { buildOrder, buildReference, createBoldLink, extractLinkUrl } from '../server/bold.js';
 import { PRICING } from '../src/data/pricing.js';
-import { getPiece } from '../src/data/catalog.js';
+import { getPiece, hasStock, soldOutFor } from '../src/data/catalog.js';
+import { STOCK } from '../src/data/stock.js';
 
 let failures = 0;
 const check = (name, condition, detail = '') => {
@@ -141,6 +142,17 @@ PRICING.amor.priceCop = 99000; // solo en memoria, para la prueba
 PRICING.vida.priceCop = 129000;
 PRICING.paz.priceCop = null; // se prueba el caso sin precio
 
+// stock en memoria: las pruebas no dependen del inventario real del Excel
+const realStock = structuredClone(STOCK);
+for (const slug of Object.keys(STOCK)) delete STOCK[slug];
+STOCK.alma = { S: true, M: false, L: true };
+STOCK['basica-blanca'] = { S: false, M: false, L: false };
+
+check('soldOutFor lee el stock', soldOutFor(getPiece('alma')).join() === 'M');
+check('sin fila en el stock → se vende', soldOutFor(getPiece('amor')).length === 0 && hasStock(getPiece('amor')));
+check('todas agotadas → sin stock', !hasStock(getPiece('basica-blanca')));
+check('soldOutFor con stock real', Array.isArray(soldOutFor(getPiece('vida'), realStock)));
+
 await import('../server.mjs?e2e=1');
 await sleep(400);
 
@@ -158,7 +170,7 @@ check('devuelve url', typeof happyBody.url === 'string' && happyBody.url.include
 check('referencia en respuesta', /^CG-/.test(happyBody.reference ?? ''));
 
 const noPrice = await post({ slug: 'paz', size: 'M' });
-check('sin precio → 409', noPrice.status === 409, String(noPrice.status));
+check('sin precio → 409 price_missing', noPrice.status === 409 && (await noPrice.json()).error === 'price_missing', String(noPrice.status));
 
 const missing = await post({ slug: 'no-existe', size: 'M' });
 check('pieza inexistente → 404', missing.status === 404, String(missing.status));
@@ -170,6 +182,10 @@ check('sin talla → 400 size_required', noSize.status === 400 && noSizeBody.err
 const badSize = await post({ slug: 'amor', qty: 1, size: 'XXXL' });
 const badSizeBody = await badSize.json();
 check('talla inválida → 400 size_invalid', badSize.status === 400 && badSizeBody.error === 'size_invalid', String(badSize.status));
+
+const soldOut = await post({ slug: 'alma', qty: 1, size: 'M' });
+const soldOutBody = await soldOut.json();
+check('talla agotada → 409 sold_out', soldOut.status === 409 && soldOutBody.error === 'sold_out' && /agotada/.test(soldOutBody.message), String(soldOut.status));
 
 const multi = await post({
   items: [

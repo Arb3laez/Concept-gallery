@@ -72,6 +72,20 @@ El carrito vive en el cliente (`src/cart.js`) y persiste en `localStorage`:
 - Al finalizar, envía todas las líneas a `POST /api/bold/link` y redirige al checkout de Bold.
 - Al volver a `/gracias` el carrito se vacía.
 
+## Inventario
+
+Las tallas sin unidades se tachan en la web y no se pueden comprar. Los datos salen del Excel de inventario (hoja «Inventario», columnas Referencia, S, M y L):
+
+1. Actualiza las cantidades en el Excel (por defecto `data/inventario/Inventario Concept Gallery - con fotos.xlsx`, fuera de git).
+2. Corre `npm run inventario` (o `npm run inventario -- "otra/ruta.xlsx"`). Regenera `src/data/stock.js` y muestra un resumen ✓/✗ por talla.
+3. Haz commit de `src/data/stock.js` y publica.
+
+- A la web solo llega disponible/agotada, nunca las cantidades.
+- Una celda vacía cuenta como talla no disponible.
+- Si todas las tallas de una pieza están agotadas, la ficha muestra «Agotado» y no tiene botón de compra.
+- El servidor también rechaza tallas agotadas (`409 sold_out`), y el carrito avisa si tiene una línea agotada guardada.
+- Una venta no descuenta stock sola: después de vender, actualiza el Excel y repite los pasos.
+
 ## Pagos
 
 Dos vías, detalladas en [BOLD.md](BOLD.md):

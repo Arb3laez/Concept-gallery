@@ -1634,8 +1634,24 @@ a.shop-card:hover .shop-card__name {
 
 .size-option[disabled] {
   color: var(--muted);
-  text-decoration: line-through;
   cursor: not-allowed;
+}
+
+/* talla agotada: caja apagada con una diagonal */
+.size-option.is-sold-out {
+  background-color: rgba(231, 225, 211, 0.55);
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.6px),
+    rgba(15, 13, 11, 0.3) 50%,
+    transparent calc(50% + 0.6px)
+  );
+  color: rgba(15, 13, 11, 0.38);
+}
+
+.cart-item__out {
+  color: var(--rust);
+  font-weight: 600;
 }
 
 /* stock y compra */
@@ -1699,6 +1715,11 @@ a.shop-card:hover .shop-card__name {
 .buy-button[disabled] {
   opacity: 0.6;
   cursor: progress;
+}
+
+.buy-button--sold-out[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .buy-note {

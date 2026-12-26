@@ -13,6 +13,7 @@ import {
   photosFor,
   pieceOfPhoto,
   sizesFor,
+  soldOutFor,
 } from './data/catalog.js';
 
 const esc = (value) =>
@@ -297,7 +298,7 @@ function collectionItemCard(collection, item) {
   const sample = piece?.product?.front ?? item.sample;
   const model = item.image;
   const price = piece ? pricingFor(piece.slug).priceCop : null;
-  const soldOut = piece?.soldOut ?? [];
+  const soldOut = piece ? soldOutFor(piece) : [];
   const tag = piece ? 'a' : 'div';
   const href = piece ? ` href="/pieza/${piece.slug}" data-link` : '';
 
@@ -317,7 +318,7 @@ function collectionItemCard(collection, item) {
       ${
         piece && !piece.archive
           ? `<span class="shop-card__sizes">${sizesFor(piece)
-              .map((size) => `<span${soldOut.includes(size) ? ' class="is-sold-out" title="Agotada"' : ''}>${size}</span>`)
+              .map((size) => (soldOut.includes(size) ? `<span class="is-sold-out" title="Agotada"><span class="sr-only">Talla </span>${size}<span class="sr-only"> agotada</span></span>` : `<span>${size}</span>`))
               .join('')}</span>`
           : `<span class="shop-card__note">Colección ${esc(collection.year)} · Ref. ${esc(item.code)}</span>`
       }
@@ -460,7 +461,9 @@ export function piecePage(piece) {
   const collection = piece.archive ? getCollection(piece.collection) : null;
   const pricing = pricingFor(piece.slug);
   const sizes = sizesFor(piece);
-  const soldOut = piece.soldOut ?? [];
+  const soldOut = piece.archive ? [] : soldOutFor(piece);
+  const available = sizes.filter((size) => !soldOut.includes(size));
+  const soldOutAll = !piece.archive && sizes.length > 0 && available.length === 0;
   const fitText =
     piece.details.find((detail) => detail.label === 'Corte')?.value ??
     'Corte oversize, hombro caído y caída larga.';
@@ -470,7 +473,11 @@ export function piecePage(piece) {
     ? `
     <a class="buy-button" href="${BRAND.instagramUrl}" target="_blank" rel="noreferrer">Preguntar por Instagram${EXT}</a>
     <p class="buy-note">* Pieza de archivo de ${esc(collection?.name ?? 'una colección pasada')}. No está a la venta.</p>`
-    : `
+    : soldOutAll
+      ? `
+    <button class="buy-button buy-button--sold-out" type="button" disabled aria-disabled="true">Agotado</button>
+    <p class="buy-note">* Edición limitada — sin reposición. Escríbenos por Instagram si buscas esta pieza.</p>`
+      : `
     <button class="buy-button" type="button" data-add-to-cart="${piece.slug}">Añadir al carrito</button>
     <p class="buy-note">* Edición limitada — sin reposición. Producto no sujeto a descuento.</p>`;
 
@@ -512,7 +519,7 @@ export function piecePage(piece) {
                 (size) => `
               <button class="size-option${soldOut.includes(size) ? ' is-sold-out' : ''}" type="button"
                 role="radio" aria-checked="false" data-size="${esc(size)}"
-                ${soldOut.includes(size) ? 'disabled aria-disabled="true"' : ''}>
+                ${soldOut.includes(size) ? `disabled aria-disabled="true" aria-label="${esc(size)}, agotada" title="Agotada"` : ''}>
                 ${esc(size)}
               </button>`,
               )
@@ -522,8 +529,8 @@ export function piecePage(piece) {
 
         <div class="stock-row">
           <span class="stock-row__left">
-            <span class="stock-dot${piece.archive ? ' stock-dot--off' : ''}" aria-hidden="true"></span>
-            ${piece.archive ? 'Pieza de archivo · sin stock' : 'Disponible bajo pedido'}
+            <span class="stock-dot${piece.archive || soldOutAll ? ' stock-dot--off' : ''}" aria-hidden="true"></span>
+            ${piece.archive ? 'Pieza de archivo · sin stock' : soldOutAll ? 'Agotado' : `Disponible en ${available.join(' · ')}`}
           </span>
           <span class="stock-row__right">${piece.archive ? `Colección ${esc(collection?.year ?? '')}` : 'Envío nacional · por coordinar'}</span>
         </div>

@@ -5,7 +5,7 @@
  *
  * Devuelve { status, payload }: quien lo llama solo escribe la respuesta.
  */
-import { getPiece, sizesFor } from '../src/data/catalog.js';
+import { getPiece, sizesFor, soldOutFor } from '../src/data/catalog.js';
 import { pricingFor } from '../src/data/pricing.js';
 import { validateCheckout } from '../src/data/checkout.js';
 import { buildCartOrder, buildReference, createBoldLink } from './bold.js';
@@ -83,6 +83,14 @@ export function createLinkHandler({ apiKey, apiBase, baseUrl, recordOrder, isDev
             message: 'Esa talla no está disponible para esta pieza.',
             slug,
             sizes,
+          });
+        }
+        if (soldOutFor(piece).includes(size)) {
+          return reply(409, {
+            error: 'sold_out',
+            message: `${piece.name} en talla ${size} está agotada. Quítala del carrito o elige otra talla.`,
+            slug,
+            size,
           });
         }
       }

@@ -1,4 +1,4 @@
-import { getCollection, getPiece, photoByRef } from './data/catalog.js';
+import { getCollection, getPiece, photoByRef, soldOutFor } from './data/catalog.js';
 import { pricingFor, formatCop } from './data/pricing.js';
 import * as cart from './cart.js';
 import { SHIPPING_OPTIONS, shippingFor, validateCheckout } from './data/checkout.js';
@@ -237,6 +237,12 @@ function scrollToSelector(selector) {
 
 /* ---------------------------------------------------------------- carrito */
 
+/** Línea del carrito cuya talla ya no tiene stock (p. ej. guardada antes de agotarse). */
+const isSoldOut = (item) => {
+  const piece = getPiece(item.slug);
+  return Boolean(piece && soldOutFor(piece).includes(item.size));
+};
+
 function cartRow(item) {
   const piece = getPiece(item.slug);
   if (!piece) return '';
@@ -252,7 +258,7 @@ function cartRow(item) {
     </a>
     <div class="cart-item__info">
       <p class="cart-item__name">${piece.name}</p>
-      <p class="cart-item__meta">Talla ${item.size}</p>
+      <p class="cart-item__meta">Talla ${item.size}${isSoldOut(item) ? ' · <strong class="cart-item__out">Agotada, quítala para continuar</strong>' : ''}</p>
       <div class="cart-item__qty">
         <button type="button" data-qty-dec aria-label="Quitar una unidad de ${piece.name}">−</button>
         <span aria-live="polite">${item.qty}</span>
@@ -371,6 +377,11 @@ function goToCheckout() {
   const items = cart.getItems();
   const note = document.querySelector('[data-cart-note]');
   if (!items.length) return;
+
+  if (items.some(isSoldOut)) {
+    if (note) note.textContent = 'Hay tallas agotadas en tu carrito. Quítalas para continuar.';
+    return;
+  }
 
   if (!cart.totals(pricingFor).allPriced) {
     if (note) note.textContent = 'Hay piezas sin precio publicado. Escríbenos por Instagram para cerrar el pedido.';
